@@ -5,6 +5,7 @@ import '../../../../core/demo/demo_mode.dart';
 import '../../../../core/network/supabase_client.dart';
 import '../../../../core/services/report_export_service.dart';
 import '../../../../core/widgets/main_wrapper.dart';
+import 'bank_receipt_screen.dart';
 
 class FeesScreen extends StatefulWidget {
   const FeesScreen({super.key});
@@ -103,12 +104,36 @@ class _FeesScreenState extends State<FeesScreen> {
     if (amount == null || amount <= 0) return;
     try {
       setState(() => _working = true);
+      if (DemoMode.enabled) {
+        DemoStore.insert('fee_payments', {'school_id': DemoMode.schoolId, 'student_fee_id': fee['id'], 'student_id': fee['student_id'], 'amount': amount, 'payment_date': DateTime.now().toIso8601String().substring(0, 10), 'status': 'paid', 'payment_method': 'cash'});
+        if (amount >= balance) DemoStore.update('student_fees', fee['id'], {'status': 'paid'});
+        await _load();
+        _message('Payment recorded.');
+        return;
+      }
       final result = await _client.rpc('record_fee_payment', params: {'p_student_fee_id': fee['id'], 'p_amount': amount, 'p_payment_method': 'cash', 'p_notes': null});
       await _load();
       final receipt = result is List && result.isNotEmpty ? result.first['receipt_number'] : 'generated';
       _message('Payment recorded. Receipt: $receipt');
     } catch (e) { _message('Payment failed: $e'); }
     finally { if (mounted) setState(() => _working = false); }
+  }
+
+  Future<void> _openBankReceipt(Map<String, dynamic> fee) async {
+    final student = _students.cast<Map<String, dynamic>>().firstWhere((s) => '${s['id']}' == '${fee['student_id']}', orElse: () => <String, dynamic>{});
+    final collected = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BankReceiptScreen(
+          fee: fee,
+          studentName: _studentName(fee['student_id']),
+          studentClass: '${student['class_name'] ?? '-'} ${student['section_name'] ?? ''}'.trim(),
+          schoolName: _schoolName,
+          balance: _balanceForFee(fee),
+        ),
+      ),
+    );
+    if (collected == true) await _load();
   }
 
   Future<void> _createOtherChallan() async {
@@ -335,5 +360,5 @@ class _FeesScreenState extends State<FeesScreen> {
       );
 
   Widget _stat(String t,String v,IconData i)=>Card(child:Padding(padding:const EdgeInsets.all(16),child:Row(children:[Icon(i,color:AppColors.primary),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(t,style:const TextStyle(color:AppColors.textSecondary,fontSize:12)),Text(v,style:const TextStyle(fontWeight:FontWeight.w900,fontSize:18))]))])));
-  Widget _list()=>Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Student Fee Register',style:TextStyle(fontWeight:FontWeight.w800,fontSize:17)),const SizedBox(height:12),if(_fees.isEmpty)const Padding(padding:EdgeInsets.all(28),child:Center(child:Text('No fee records yet. Use Generate Current Month.'))) else ..._fees.take(100).map((f)=>ListTile(contentPadding:EdgeInsets.zero,leading:CircleAvatar(child:Text(_studentName(f['student_id']).substring(0,1).toUpperCase())),title:Text(_studentName(f['student_id']),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text('Month: ${f['fee_month']??'-'} • Due: ${f['due_date']??'-'}'),trailing:Wrap(spacing:6,crossAxisAlignment:WrapCrossAlignment.center,children:[Text('Due Rs. ${_balanceForFee(f).toStringAsFixed(0)}',style:const TextStyle(fontWeight:FontWeight.w800)),Chip(label:Text(_balanceForFee(f) <= 0 ? 'paid' : _paidForFee(f) > 0 ? 'partial' : '${f['status']??'unpaid'}')),IconButton(onPressed:_working?null:()=>_exportChallan(f),icon:const Icon(Icons.print_rounded),tooltip:'Print challan'),if(_balanceForFee(f)>0)IconButton(onPressed:_working?null:()=>_collectPayment(f),icon:const Icon(Icons.payments_rounded),tooltip:'Collect payment')])))])));
+  Widget _list()=>Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Student Fee Register',style:TextStyle(fontWeight:FontWeight.w800,fontSize:17)),const SizedBox(height:12),if(_fees.isEmpty)const Padding(padding:EdgeInsets.all(28),child:Center(child:Text('No fee records yet. Use Generate Current Month.'))) else ..._fees.take(100).map((f)=>ListTile(contentPadding:EdgeInsets.zero,leading:CircleAvatar(child:Text(_studentName(f['student_id']).substring(0,1).toUpperCase())),title:Text(_studentName(f['student_id']),style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text('Month: ${f['fee_month']??'-'} • Due: ${f['due_date']??'-'}'),trailing:Wrap(spacing:6,crossAxisAlignment:WrapCrossAlignment.center,children:[Text('Due Rs. ${_balanceForFee(f).toStringAsFixed(0)}',style:const TextStyle(fontWeight:FontWeight.w800)),Chip(label:Text(_balanceForFee(f) <= 0 ? 'paid' : _paidForFee(f) > 0 ? 'partial' : '${f['status']??'unpaid'}')),IconButton(onPressed:_working?null:()=>_openBankReceipt(f),icon:const Icon(Icons.account_balance_rounded),tooltip:'Bank receipt'),IconButton(onPressed:_working?null:()=>_exportChallan(f),icon:const Icon(Icons.print_rounded),tooltip:'Print challan'),if(_balanceForFee(f)>0)IconButton(onPressed:_working?null:()=>_collectPayment(f),icon:const Icon(Icons.payments_rounded),tooltip:'Collect payment')])))])));
 }

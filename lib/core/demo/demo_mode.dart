@@ -115,6 +115,10 @@ class DemoStore {
       {'id': 2, 'school_id': 1, 'student_id': 2, 'amount': 15000, 'payment_date': _today(), 'status': 'paid'},
       {'id': 3, 'school_id': 1, 'student_id': 3, 'amount': 18000, 'payment_date': _today(), 'status': 'paid'},
     ],
+    'bank_accounts': [
+      {'id': 1, 'school_id': 1, 'bank_name': 'Meezan Bank', 'account_title': 'HADI Demo School', 'account_number': '01234567890123', 'iban': 'PK36MEZN0001234567890123', 'branch': 'Main Branch', 'is_default': true},
+      {'id': 2, 'school_id': 1, 'bank_name': 'HBL', 'account_title': 'HADI Demo School', 'account_number': '98765432109876', 'iban': '', 'branch': 'City Branch', 'is_default': false},
+    ],
     'fee_categories': [
       {'id': 1, 'school_id': 1, 'name': 'Tuition Fee', 'amount': 15000, 'description': 'Monthly tuition', 'is_active': true},
       {'id': 2, 'school_id': 1, 'name': 'Admission Fee', 'amount': 5000, 'description': 'One-time admission', 'is_active': true},

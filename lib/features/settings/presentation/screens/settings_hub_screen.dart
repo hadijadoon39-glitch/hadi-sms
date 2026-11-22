@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/main_wrapper.dart';
+import 'bank_accounts_screen.dart';
 import 'system_settings_screen.dart';
 
 class SettingsHubScreen extends StatelessWidget {
@@ -31,6 +32,7 @@ class SettingsHubScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             _card(context, 'System Settings', 'General, school profile, academic sessions and fee structures', Icons.settings_applications_rounded, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SystemSettingsScreen()))),
+            _card(context, 'Bank Accounts', 'Bank details for fee receipts — add as many banks as you have', Icons.account_balance_rounded, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BankAccountsScreen()))),
             _card(context, 'Teachers', 'Add, edit, activate and manage teacher accounts', Icons.school_rounded, () => context.go('/teacher')),
             _card(context, 'Parents', 'Parent profiles and child-linked parent accounts', Icons.family_restroom_rounded, () => context.go('/parent')),
             _card(context, 'Staff & Team', 'Manage non-teaching staff and responsibilities', Icons.badge_rounded, () => context.go('/staff')),
