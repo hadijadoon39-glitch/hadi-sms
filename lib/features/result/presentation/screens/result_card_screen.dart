@@ -61,7 +61,7 @@ final resultCardDataProvider = FutureProvider.autoDispose
   }
 
   final examId = int.parse(parts[0]);
-  final studentId = int.parse(parts[1]);
+  final studentId = parts[1];
 
   final c = SupabaseConfig.client;
 
@@ -78,7 +78,7 @@ final resultCardDataProvider = FutureProvider.autoDispose
         );
 
   final st = students.firstWhere(
-        (x) => (x['id'] as num?)?.toInt() == studentId,
+        (x) => x['id']?.toString() == studentId,
     orElse: () => <String, dynamic>{},
   );
 
@@ -128,10 +128,10 @@ final resultCardDataProvider = FutureProvider.autoDispose
     return (r['obtained_marks'] as num?)?.toDouble() ?? 0.0;
   }
 
-  double studentTotal(int id) {
+  double studentTotal(String id) {
     return results
         .where(
-          (r) => (r['student_id'] as num?)?.toInt() == id,
+          (r) => r['student_id']?.toString() == id,
     )
         .fold<double>(
       0.0,
@@ -141,7 +141,7 @@ final resultCardDataProvider = FutureProvider.autoDispose
 
   final mine = results
       .where(
-        (r) => (r['student_id'] as num?)?.toInt() == studentId,
+        (r) => r['student_id']?.toString() == studentId,
   )
       .toList();
 
@@ -159,7 +159,7 @@ final resultCardDataProvider = FutureProvider.autoDispose
   final scores = classmates
       .map(
         (s) => studentTotal(
-      (s['id'] as num).toInt(),
+      s['id']?.toString() ?? '',
     ),
   )
       .where((x) => x > 0)
@@ -193,16 +193,12 @@ final resultCardDataProvider = FutureProvider.autoDispose
 
   final rows = mine.map((r) {
     final es = examSubjects.firstWhere(
-          (x) =>
-      (x['id'] as num?)?.toInt() ==
-          (r['exam_subject_id'] as num?)?.toInt(),
+          (x) => x['id']?.toString() == r['exam_subject_id']?.toString(),
       orElse: () => <String, dynamic>{},
     );
 
     final sj = subjectRows.firstWhere(
-          (x) =>
-      (x['id'] as num?)?.toInt() ==
-          (es['subject_id'] as num?)?.toInt(),
+          (x) => x['id']?.toString() == es['subject_id']?.toString(),
       orElse: () => <String, dynamic>{},
     );
 
@@ -248,7 +244,7 @@ class ResultCardScreen extends ConsumerStatefulWidget {
 class _ResultCardScreenState
     extends ConsumerState<ResultCardScreen> {
   int? examId;
-  int? studentId;
+  String? studentId;
 
   @override
   Widget build(BuildContext context) {
@@ -329,7 +325,7 @@ class _ResultCardScreenState
             ),
             SizedBox(
               width: 300,
-              child: DropdownButtonFormField<int>(
+              child: DropdownButtonFormField<String>(
                 initialValue: studentId,
                 decoration: const InputDecoration(
                   labelText: 'Student',
@@ -337,8 +333,8 @@ class _ResultCardScreenState
                 ),
                 items: students
                     .map(
-                      (s) => DropdownMenuItem<int>(
-                    value: (s['id'] as num).toInt(),
+                      (s) => DropdownMenuItem<String>(
+                    value: s['id']?.toString() ?? '',
                     child: Text(
                       (s['full_name'] ?? 'Student').toString(),
                     ),

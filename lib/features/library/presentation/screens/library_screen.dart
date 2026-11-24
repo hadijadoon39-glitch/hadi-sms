@@ -8,8 +8,8 @@ import '../../../../core/network/supabase_client.dart';
 import '../../../../core/widgets/main_wrapper.dart';
 
 class LibraryBook {
-  final int id;
-  final int? classId;
+  final String id;
+  final String? classId;
   final String title;
   final String author;
   final String isbn;
@@ -42,8 +42,8 @@ class LibraryBook {
     }
 
     return LibraryBook(
-      id: (map['id'] as num?)?.toInt() ?? 0,
-      classId: (map['class_id'] as num?)?.toInt(),
+      id: map['id']?.toString() ?? '',
+      classId: map['class_id']?.toString(),
       title: map['title']?.toString() ?? '',
       author: map['author']?.toString() ?? '',
       isbn: map['isbn']?.toString() ?? '',
@@ -57,7 +57,7 @@ class LibraryBook {
 }
 
 class LibraryClass {
-  final int id;
+  final String id;
   final String name;
   final String sectionName;
 
@@ -69,7 +69,7 @@ class LibraryClass {
 
   factory LibraryClass.fromMap(Map<String, dynamic> map) {
     return LibraryClass(
-      id: (map['id'] as num?)?.toInt() ?? 0,
+      id: map['id']?.toString() ?? '',
       name: map['name']?.toString() ?? '',
       sectionName: map['section_name']?.toString() ?? '',
     );
@@ -177,7 +177,7 @@ class LibraryRepository {
   }
 
   Future<void> addBook({
-    required int classId,
+    required String classId,
     required String title,
     required String author,
     required String isbn,
@@ -196,7 +196,7 @@ class LibraryRepository {
     });
   }
 
-  Future<void> deleteBook(int bookId) async {
+  Future<void> deleteBook(String bookId) async {
     final schoolId = await _getSchoolId();
 
     await client
@@ -883,7 +883,7 @@ class _AddBookDialogState extends ConsumerState<_AddBookDialog> {
     text: '1',
   );
 
-  int? _selectedClassId;
+  String? _selectedClassId;
   bool _saving = false;
 
   @override
@@ -1006,7 +1006,7 @@ class _AddBookDialogState extends ConsumerState<_AddBookDialog> {
                       );
                     }
 
-                    return DropdownButtonFormField<int>(
+                    return DropdownButtonFormField<String>(
                       initialValue: _selectedClassId,
                       decoration: const InputDecoration(
                         labelText: 'Class *',
@@ -1019,7 +1019,7 @@ class _AddBookDialogState extends ConsumerState<_AddBookDialog> {
                             ? cls.name
                             : '${cls.name} - ${cls.sectionName}';
 
-                        return DropdownMenuItem<int>(
+                        return DropdownMenuItem<String>(
                           value: cls.id,
                           child: Text(label),
                         );

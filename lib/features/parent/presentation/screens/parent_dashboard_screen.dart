@@ -8,7 +8,7 @@ import '../../../../core/network/supabase_client.dart';
 
 class ParentDashboardData {
   final List<Map<String, dynamic>> children;
-  final Map<int, List<Map<String, dynamic>>> workByStudent;
+  final Map<String, List<Map<String, dynamic>>> workByStudent;
   final List<Map<String, dynamic>> notifications;
   final int attendancePresent;
   final int attendanceAbsent;
@@ -37,7 +37,7 @@ final parentDashboardProvider =
     final work = DemoStore.rows('assignments');
     return ParentDashboardData(
       children: children,
-      workByStudent: {for (final c in children) (c['id'] as num).toInt(): work},
+      workByStudent: {for (final c in children) (c['id']?.toString() ?? ''): work},
       notifications: DemoStore.rows('notices'),
       attendancePresent: 5,
       attendanceAbsent: 1,
@@ -92,8 +92,9 @@ final parentDashboardProvider =
 
   final children = List<Map<String, dynamic>>.from(childrenResponse);
   final childIds = children
-      .map((e) => int.tryParse(e['id']?.toString() ?? ''))
-      .whereType<int>()
+      .map((e) => e['id']?.toString())
+      .whereType<String>()
+      .where((id) => id.isNotEmpty)
       .toList();
 
   int present = 0;
@@ -101,7 +102,7 @@ final parentDashboardProvider =
   double pendingFees = 0;
   List<Map<String, dynamic>> recentResults = [];
   List<Map<String, dynamic>> notifications = [];
-  final workByStudent = <int, List<Map<String, dynamic>>>{
+  final workByStudent = <String, List<Map<String, dynamic>>>{
     for (final id in childIds) id: <Map<String, dynamic>>[],
   };
 
@@ -129,21 +130,22 @@ final parentDashboardProvider =
     final workRows = List<Map<String, dynamic>>.from(workResponse);
 
     final workIds = workRows
-        .map((row) => int.tryParse(row['id']?.toString() ?? ''))
-        .whereType<int>()
+        .map((row) => row['id']?.toString())
+        .whereType<String>()
+        .where((id) => id.isNotEmpty)
         .toList();
 
-    final targetMap = <int, Set<int>>{};
+    final targetMap = <String, Set<String>>{};
     if (workIds.isNotEmpty) {
       final targetsResponse = await client
           .from('assignment_students')
           .select('assignment_id, student_id')
           .inFilter('assignment_id', workIds);
       for (final target in targetsResponse) {
-        final assignmentId = int.tryParse(target['assignment_id']?.toString() ?? '');
-        final studentId = int.tryParse(target['student_id']?.toString() ?? '');
+        final assignmentId = target['assignment_id']?.toString();
+        final studentId = target['student_id']?.toString();
         if (assignmentId == null || studentId == null) continue;
-        targetMap.putIfAbsent(assignmentId, () => <int>{}).add(studentId);
+        targetMap.putIfAbsent(assignmentId, () => <String>{}).add(studentId);
       }
     }
 
@@ -172,11 +174,11 @@ final parentDashboardProvider =
 
     for (final row in workRows) {
       if (!isCurrent(row)) continue;
-      final assignmentId = int.tryParse(row['id']?.toString() ?? '');
+      final assignmentId = row['id']?.toString();
       final audience = row['audience']?.toString() == 'students' ? 'students' : 'class';
 
       for (final child in children) {
-        final childId = int.tryParse(child['id']?.toString() ?? '');
+        final childId = child['id']?.toString();
         if (childId == null) continue;
 
         bool applies = false;
@@ -380,7 +382,7 @@ class ParentDashboardScreen extends ConsumerWidget {
                 )
               else
                 ...data.children.map((child) {
-                  final childId = int.tryParse(child['id']?.toString() ?? '');
+                  final childId = child['id']?.toString();
                   final work = childId == null
                       ? const <Map<String, dynamic>>[]
                       : data.workByStudent[childId] ?? const <Map<String, dynamic>>[];

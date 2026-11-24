@@ -17,12 +17,15 @@ create table if not exists public.students (
 
 create table if not exists public.parent_student_links (
   id uuid primary key default gen_random_uuid(),
+  school_id integer references public.schools(id) on delete cascade,
   parent_profile_id uuid not null references public.profiles(id) on delete cascade,
+  parent_id uuid references public.profiles(id) on delete cascade,
   student_id uuid not null references public.students(id) on delete cascade,
   relationship text not null default 'Parent',
   is_primary boolean not null default false,
   created_at timestamptz not null default now(),
-  unique (parent_profile_id, student_id)
+  unique (parent_profile_id, student_id),
+  unique (parent_id, student_id)
 );
 
 create index if not exists idx_students_school_id

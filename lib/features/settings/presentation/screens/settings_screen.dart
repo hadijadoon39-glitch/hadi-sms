@@ -32,7 +32,9 @@ class SchoolSettings {
       Map<String, dynamic> map,
       ) {
     return SchoolSettings(
-      id: (map['id'] as num?)?.toInt() ?? 0,
+      // school_settings.id is a uuid in the real backend; only the
+      // numeric demo ids parse — the id itself is unused for updates.
+      id: map['id'] is num ? (map['id'] as num).toInt() : 0,
       schoolId: (map['school_id'] as num?)?.toInt() ?? 0,
       notificationsEnabled:
       map['notifications_enabled'] == true,
