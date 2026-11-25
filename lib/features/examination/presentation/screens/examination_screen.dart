@@ -499,9 +499,9 @@ class _ExaminationsContent extends ConsumerWidget {
                   ),
                   Text(
                     '${exams.length} Exams',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color:
-                      AppColors.textSecondary,
+                      Theme.of(context).colorScheme.onSurfaceVariant,
                       fontWeight:
                       FontWeight.w600,
                     ),
@@ -597,11 +597,11 @@ class _ExaminationsContent extends ConsumerWidget {
       WidgetRef ref,
       bool mobile,
       ) {
-    const title = Column(
+    final title = Column(
       crossAxisAlignment:
       CrossAxisAlignment.start,
       children: [
-        Text(
+        const Text(
           'Examinations',
           style: TextStyle(
             fontSize: 28,
@@ -609,11 +609,11 @@ class _ExaminationsContent extends ConsumerWidget {
             letterSpacing: -.8,
           ),
         ),
-        SizedBox(height: 5),
+        const SizedBox(height: 5),
         Text(
           'Manage exams, schedules and student results.',
           style: TextStyle(
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 13,
           ),
         ),
@@ -650,7 +650,7 @@ class _ExaminationsContent extends ConsumerWidget {
 
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: title,
         ),
         button,
@@ -1022,12 +1022,11 @@ class _ExaminationsContent extends ConsumerWidget {
 
                         data: (classes) {
                           if (classes.isEmpty) {
-                            return const Text(
+                            return Text(
                               'No classes found.',
                               style: TextStyle(
                                 color:
-                                AppColors
-                                    .textSecondary,
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             );
                           }
@@ -1143,12 +1142,11 @@ class _ExaminationsContent extends ConsumerWidget {
 
                         data: (subjects) {
                           if (subjects.isEmpty) {
-                            return const Text(
+                            return Text(
                               'No subjects found. Please add subjects first.',
                               style: TextStyle(
                                 color:
-                                AppColors
-                                    .textSecondary,
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             );
                           }
@@ -1565,11 +1563,10 @@ class _ExamCard extends StatelessWidget {
                     overflow:
                     TextOverflow.ellipsis,
                     style:
-                    const TextStyle(
+                    TextStyle(
                       fontSize: 12,
                       color:
-                      AppColors
-                          .textSecondary,
+                      Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -1701,10 +1698,9 @@ class _StatCard extends StatelessWidget {
                       overflow:
                       TextOverflow.ellipsis,
                       style:
-                      const TextStyle(
+                      TextStyle(
                         fontSize: 11,
-                        color: AppColors
-                            .textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight:
                         FontWeight.w600,
                       ),
@@ -1832,14 +1828,13 @@ class _EmptyExams
 
             const SizedBox(height: 6),
 
-            const Text(
+            Text(
               'Create your first examination schedule.',
               textAlign:
               TextAlign.center,
               style: TextStyle(
                 color:
-                AppColors
-                    .textSecondary,
+                Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
 
@@ -1932,10 +1927,9 @@ class _ErrorView
               textAlign:
               TextAlign.center,
               style:
-              const TextStyle(
+              TextStyle(
                 color:
-                AppColors
-                    .textSecondary,
+                Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
 

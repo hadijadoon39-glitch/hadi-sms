@@ -104,7 +104,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(title: const Text('Plans & Subscription')),
         body: RefreshIndicator(
           onRefresh: _load,
@@ -123,7 +123,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               const SizedBox(height: 24),
               const Text('Choose your plan', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -.5)),
               const SizedBox(height: 5),
-              const Text('Request a plan. Payment and activation are arranged separately.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              Text('Request a plan. Payment and activation are arranged separately.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13)),
               const SizedBox(height: 16),
               ...SubscriptionScreen.plans.map((plan) => Padding(
                     padding: const EdgeInsets.only(bottom: 14),
@@ -211,10 +211,9 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(19),
-        decoration: BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: plan.featured ? AppColors.primary : AppColors.border, width: plan.featured ? 1.6 : 1),
+          border: Border.all(color: plan.featured ? AppColors.primary : Theme.of(context).colorScheme.outline, width: plan.featured ? 1.6 : 1),
           boxShadow: const [BoxShadow(color: Color(0x0A0F172A), blurRadius: 18, offset: Offset(0, 7))],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -222,19 +221,22 @@ class _PlanCard extends StatelessWidget {
             Container(width: 46, height: 46, decoration: BoxDecoration(color: (plan.featured ? AppColors.primary : const Color(0xFF0D9488)).withValues(alpha: .1), borderRadius: BorderRadius.circular(14)), child: Icon(plan.icon, color: plan.featured ? AppColors.primary : const Color(0xFF0D9488))),
             const SizedBox(width: 13),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Expanded(child: Text(plan.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900))), if (plan.featured) Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: const Color(0xFFEEF2FF), borderRadius: BorderRadius.circular(20)), child: const Text('POPULAR', style: TextStyle(color: AppColors.primary, fontSize: 9, fontWeight: FontWeight.w900)))]),
+              Row(children: [Expanded(child: Text(plan.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900))), if (plan.featured) Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(20)), child: Text('POPULAR', style: TextStyle(color: Theme.of(context).colorScheme.onPrimaryContainer, fontSize: 9, fontWeight: FontWeight.w900)))]),
               const SizedBox(height: 3),
-              Text(plan.caption, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5)),
+              Text(plan.caption, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11.5)),
             ])),
           ]),
           const SizedBox(height: 18),
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Text(plan.price, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: -.7)), if (plan.price.startsWith('Rs.')) const Padding(padding: EdgeInsets.only(bottom: 4, left: 5), child: Text('/ month', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)))]),
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Text(plan.price, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: -.7)), if (plan.price.startsWith('Rs.')) Padding(padding: const EdgeInsets.only(bottom: 4, left: 5), child: Text('/ month', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11)))]),
           const SizedBox(height: 15),
           ...plan.features.map((feature) => Padding(padding: const EdgeInsets.only(bottom: 9), child: Row(children: [const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 19), const SizedBox(width: 9), Text(feature, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))]))),
           const SizedBox(height: 8),
           SizedBox(width: double.infinity, child: FilledButton(
             onPressed: working ? null : onChoose,
-            style: FilledButton.styleFrom(backgroundColor: plan.featured ? AppColors.primary : const Color(0xFF0F172A)),
+            style: FilledButton.styleFrom(
+              backgroundColor: plan.featured ? AppColors.primary : Theme.of(context).colorScheme.onSurface,
+              foregroundColor: plan.featured ? Colors.white : Theme.of(context).colorScheme.surface,
+            ),
             child: Text(plan.name.contains('Custom') || plan.price == 'Flexible' ? 'Request custom plan' : 'Request upgrade'),
           )),
         ]),

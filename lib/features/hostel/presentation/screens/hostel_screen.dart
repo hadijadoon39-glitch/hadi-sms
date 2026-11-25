@@ -239,7 +239,7 @@ class _HostelScreenState extends State<HostelScreen> {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.hotel_rounded, color: Colors.white)),
               const SizedBox(width: 16),
-              const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Hostel', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)), Text('Manage hostel rooms, occupancy and wardens.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13))])),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Hostel', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)), Text('Manage hostel rooms, occupancy and wardens.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13))])),
               FilledButton.icon(onPressed: !_loading && _schoolId != null && _canManage ? () => _edit() : null, icon: const Icon(Icons.add_rounded), label: const Text('Add room')),
             ]),
             if (!_loading && _schoolId != null && !_canManage) const Padding(padding: EdgeInsets.only(top: 16), child: _ReadOnly()),
@@ -297,7 +297,7 @@ class _ReadOnly extends StatelessWidget {
 class _Empty extends StatelessWidget {
   const _Empty({required this.canManage, required this.onAdd}); final bool canManage; final VoidCallback onAdd;
   @override
-  Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24), child: Column(children: [const Icon(Icons.hotel_outlined, size: 48, color: AppColors.textMuted), const SizedBox(height: 12), const Text('No hostel rooms yet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)), if (canManage) ...[const SizedBox(height: 16), FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add), label: const Text('Add room'))]])));
+  Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24), child: Column(children: [Icon(Icons.hotel_outlined, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant), const SizedBox(height: 12), const Text('No hostel rooms yet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)), if (canManage) ...[const SizedBox(height: 16), FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add), label: const Text('Add room'))]])));
 }
 class _Error extends StatelessWidget {
   const _Error({required this.message, required this.onRetry}); final String message; final Future<void> Function() onRetry;

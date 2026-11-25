@@ -162,7 +162,7 @@ class _GraderScreenState extends ConsumerState<GraderScreen> {
     return LayoutBuilder(builder: (context, c) {
       final mobile = c.maxWidth < 700;
       return ListView(padding: EdgeInsets.all(mobile ? 16 : 28), children: [
-        Row(children: [const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Exam Grader', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)), SizedBox(height: 5), Text('Enter, calculate and save student marks.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13))])), if (!mobile) FilledButton.icon(onPressed: saving ? null : () => _save(d), icon: const Icon(Icons.save_rounded), label: const Text('Save Marks'))]),
+        Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Exam Grader', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)), const SizedBox(height: 5), Text('Enter, calculate and save student marks.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13))])), if (!mobile) FilledButton.icon(onPressed: saving ? null : () => _save(d), icon: const Icon(Icons.save_rounded), label: const Text('Save Marks'))]),
         const SizedBox(height: 22),
         Card(child: Padding(padding: const EdgeInsets.all(18), child: Wrap(spacing: 14, runSpacing: 14, children: [
           SizedBox(width: mobile ? double.infinity : 230, child: DropdownButtonFormField<int>(initialValue: examId, decoration: const InputDecoration(labelText: 'Examination'), items: exams.map((e) => DropdownMenuItem(value: _id(e['id']), child: Text(e['title']?.toString() ?? 'Exam'))).toList(), onChanged: (v) => setState(() { examId = v; classId = null; examSubjectId = null; }))),

@@ -16,7 +16,7 @@ final transportModuleConfig = RecordModuleConfig(
     colors: {
       'active': AppColors.success,
       'maintenance': AppColors.warning,
-      'inactive': AppColors.textSecondary,
+      'inactive': AppColors.textMuted,
     },
   ),
   fields: const [

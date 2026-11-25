@@ -201,10 +201,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Widget _header() => Row(
     children: [
-      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Reports Center', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900)),
-        SizedBox(height: 4),
-        Text('Real school data with PDF and Excel export.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Reports Center', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 4),
+        Text('Real school data with PDF and Excel export.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13)),
       ])),
       if (_exporting) const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
     ],
@@ -226,11 +226,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
     });
   }
 
-  Widget _stat(String label, String value, IconData icon) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Row(children: [Icon(icon, color: AppColors.primary), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)), Text(value, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900))]))])));
+  Widget _stat(String label, String value, IconData icon) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Row(children: [Icon(icon, color: AppColors.primary), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12)), Text(value, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900))]))])));
 
   Widget _reportCard(String title, String subtitle, IconData icon, String type) => Card(margin: const EdgeInsets.only(bottom: 12), child: Padding(padding: const EdgeInsets.all(16), child: LayoutBuilder(builder: (context, c) {
     final narrow = c.maxWidth < 620;
-    final info = Row(children: [Container(width: 46, height: 46, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(13)), child: Icon(icon, color: AppColors.primary)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)), const SizedBox(height: 3), Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12))]))]);
+    final info = Row(children: [Container(width: 46, height: 46, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(13)), child: Icon(icon, color: AppColors.primary)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)), const SizedBox(height: 3), Text(subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12))]))]);
     final actions = Wrap(spacing: 8, runSpacing: 8, children: [OutlinedButton.icon(onPressed: _exporting ? null : () => _export(type, excel: false), icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), label: const Text('PDF')), OutlinedButton.icon(onPressed: _exporting ? null : () => _export(type, excel: true), icon: const Icon(Icons.table_view_outlined, size: 18), label: const Text('Excel'))]);
     return narrow ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [info, const SizedBox(height: 14), actions]) : Row(children: [Expanded(child: info), actions]);
   })));

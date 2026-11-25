@@ -284,7 +284,7 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(parentProvider);
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Parents', style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [IconButton(onPressed: () => ref.invalidate(parentProvider),
@@ -320,7 +320,7 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
                       );
                         },
                           icon: const Icon(Icons.clear_rounded)),
-                      filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
+                      filled: true, fillColor: Theme.of(context).colorScheme.surfaceContainerLow, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14),
                           borderSide: BorderSide.none)),
                 ),
                 if (pending.isNotEmpty) ...[
@@ -382,8 +382,8 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
                   style: TextStyle(fontWeight: FontWeight.w800)), const Spacer(),
                 Chip(label: Text(active ? 'Active' : 'Inactive'))]),
               const SizedBox(height: 8),
-              if (children.isEmpty) const Text('No student is linked to this parent email yet.',
-                  style: TextStyle(color: Colors.grey))
+              if (children.isEmpty) Text('No student is linked to this parent email yet.',
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant))
               else ...children.map((child) => ListTile(dense: true,
                   contentPadding: EdgeInsets.zero, leading: const Icon(Icons.school_outlined),
                   title: Text(child['full_name']?.toString() ?? 'Student',
@@ -410,7 +410,7 @@ class _StatCard extends StatelessWidget {
               decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(12)), child: Icon(icon)),
             const SizedBox(width: 12), Column(crossAxisAlignment: CrossAxisAlignment.start,
-                children: [Text(title, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                children: [Text(title, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                   const SizedBox(height: 4),
                   Text(value, style: const TextStyle(fontSize: 22,
                       fontWeight: FontWeight.w900))])] ))));

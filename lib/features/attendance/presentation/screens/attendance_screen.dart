@@ -613,7 +613,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
             ),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment:
                     CrossAxisAlignment.start,
@@ -635,8 +635,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                         style:
                         TextStyle(
                           color:
-                          AppColors
-                              .textSecondary,
+                          Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 13,
                         ),
                       ),
@@ -738,7 +737,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       child: ListView(
         physics:
         const AlwaysScrollableScrollPhysics(),
-        children: const [
+        children: [
           SizedBox(
             height: 130,
           ),
@@ -747,8 +746,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                 .class_outlined,
             size: 70,
             color:
-            AppColors
-                .textMuted,
+            Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           SizedBox(
             height: 16,
@@ -784,9 +782,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   Widget _buildShimmer() {
     return Shimmer.fromColors(
       baseColor:
-      Colors.grey.shade100,
+      Theme.of(context).colorScheme.surfaceContainerLow,
       highlightColor:
-      Colors.white,
+      Theme.of(context).colorScheme.surfaceContainerHigh,
       child:
       ListView.separated(
         padding:
@@ -804,9 +802,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
             Container(
               height: 150,
               decoration:
-              BoxDecoration(
-                color:
-                Colors.white,
+              BoxDecoration(color: Theme.of(context).colorScheme.surface,
                 borderRadius:
                 BorderRadius.circular(
                   20,
@@ -1005,10 +1001,9 @@ class _ClassCard
                               ? 'All sections'
                               : 'Section $section',
                           style:
-                          const TextStyle(
+                          TextStyle(
                             color:
-                            AppColors
-                                .textSecondary,
+                            Theme.of(context).colorScheme.onSurfaceVariant,
                             fontSize:
                             12,
                           ),
@@ -1016,13 +1011,12 @@ class _ClassCard
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons
                         .arrow_forward_ios_rounded,
                     size: 18,
                     color:
-                    AppColors
-                        .textSecondary,
+                    Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ],
               ),
@@ -1049,13 +1043,12 @@ class _ClassCard
 
                   return Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons
                             .people_alt_outlined,
                         size: 17,
                         color:
-                        AppColors
-                            .textSecondary,
+                        Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(
                         width: 7,
@@ -1063,10 +1056,9 @@ class _ClassCard
                       Text(
                         '$count ${count == 1 ? 'student' : 'students'}',
                         style:
-                        const TextStyle(
+                        TextStyle(
                           color:
-                          AppColors
-                              .textSecondary,
+                          Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize:
                           12,
                           fontWeight:
@@ -1081,7 +1073,7 @@ class _ClassCard
               const SizedBox(
                 height: 12,
               ),
-              const Align(
+              Align(
                 alignment:
                 Alignment.centerLeft,
                 child:
@@ -1094,8 +1086,7 @@ class _ClassCard
                     FontWeight
                         .w800,
                     color:
-                    AppColors
-                        .textSecondary,
+                    Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -1915,10 +1906,9 @@ class _ClassAttendanceScreenState
                       ? 'All sections'
                       : 'Section $_section',
                   style:
-                  const TextStyle(
+                  TextStyle(
                     color:
-                    AppColors
-                        .textSecondary,
+                    Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 12,
                   ),
                 ),
@@ -1990,9 +1980,7 @@ class _ClassAttendanceScreenState
         8,
       ),
       decoration:
-      BoxDecoration(
-        color:
-        Colors.white,
+      BoxDecoration(color: Theme.of(context).colorScheme.surface,
         borderRadius:
         BorderRadius.circular(
           16,
@@ -2000,7 +1988,7 @@ class _ClassAttendanceScreenState
         border:
         Border.all(
           color:
-          AppColors.border,
+          Theme.of(context).colorScheme.outline,
         ),
       ),
       child: Row(
@@ -2065,10 +2053,8 @@ class _ClassAttendanceScreenState
               Icons
                   .chevron_right_rounded,
               color: today
-                  ? AppColors
-                  .textMuted
-                  : AppColors
-                  .textPrimary,
+                  ? Theme.of(context).colorScheme.onSurfaceVariant
+                  : Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ],
@@ -2100,10 +2086,9 @@ class _ClassAttendanceScreenState
           Text(
             '${_students.length} students',
             style:
-            const TextStyle(
+            TextStyle(
               color:
-              AppColors
-                  .textSecondary,
+              Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 12,
               fontWeight:
               FontWeight
@@ -2399,8 +2384,7 @@ class _ClassAttendanceScreenState
                   decoration:
                   BoxDecoration(
                     color:
-                    AppColors
-                        .background,
+                    Theme.of(context).scaffoldBackgroundColor,
                     borderRadius:
                     BorderRadius
                         .circular(
@@ -2449,10 +2433,9 @@ class _ClassAttendanceScreenState
                       Text(
                         'Admission: $admission',
                         style:
-                        const TextStyle(
+                        TextStyle(
                           color:
-                          AppColors
-                              .textSecondary,
+                          Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize:
                           11,
                         ),
@@ -2545,7 +2528,7 @@ class _ClassAttendanceScreenState
           BoxDecoration(
             color: active
                 ? color
-                : Colors.white,
+                : Theme.of(context).colorScheme.surface,
             borderRadius:
             BorderRadius.circular(
               10,
@@ -2554,8 +2537,7 @@ class _ClassAttendanceScreenState
             Border.all(
               color: active
                   ? color
-                  : AppColors
-                  .border,
+                  : Theme.of(context).colorScheme.outline,
             ),
           ),
           child:
@@ -2565,8 +2547,7 @@ class _ClassAttendanceScreenState
             TextStyle(
               color: active
                   ? Colors.white
-                  : AppColors
-                  .textSecondary,
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight:
               FontWeight
                   .w900,
@@ -2590,7 +2571,7 @@ class _ClassAttendanceScreenState
       child: ListView(
         physics:
         const AlwaysScrollableScrollPhysics(),
-        children: const [
+        children: [
           SizedBox(
             height: 100,
           ),
@@ -2599,8 +2580,7 @@ class _ClassAttendanceScreenState
                 .people_outline_rounded,
             size: 64,
             color:
-            AppColors
-                .textMuted,
+            Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           SizedBox(
             height: 14,
@@ -2638,9 +2618,9 @@ class _ClassAttendanceScreenState
   Widget _buildShimmer() {
     return Shimmer.fromColors(
       baseColor:
-      Colors.grey.shade100,
+      Theme.of(context).colorScheme.surfaceContainerLow,
       highlightColor:
-      Colors.white,
+      Theme.of(context).colorScheme.surfaceContainerHigh,
       child:
       ListView.separated(
         padding:
@@ -2658,9 +2638,7 @@ class _ClassAttendanceScreenState
             Container(
               height: 76,
               decoration:
-              BoxDecoration(
-                color:
-                Colors.white,
+              BoxDecoration(color: Theme.of(context).colorScheme.surface,
                 borderRadius:
                 BorderRadius.circular(
                   20,

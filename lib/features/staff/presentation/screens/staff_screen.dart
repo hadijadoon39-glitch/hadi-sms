@@ -694,22 +694,22 @@ class _StaffPageState extends ConsumerState<_StaffPage> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  const Text(
                     'Staff Management',
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                  SizedBox(height: 5),
+                  const SizedBox(height: 5),
                   Text(
                     'Manage team staff and responsibilities.',
                     style: TextStyle(
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -774,8 +774,8 @@ class _StaffPageState extends ConsumerState<_StaffPage> {
                     query.isEmpty
                         ? 'Add your first staff member.'
                         : 'Try another search.',
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -852,7 +852,7 @@ class _StaffPageState extends ConsumerState<_StaffPage> {
                             fontWeight: FontWeight.w700,
                             color: isActive
                                 ? AppColors.success
-                                : Colors.grey.shade700,
+                                : Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),

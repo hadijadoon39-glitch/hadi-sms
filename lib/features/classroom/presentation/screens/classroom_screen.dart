@@ -303,11 +303,11 @@ class _ClassroomsScreenState extends State<ClassroomsScreen> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Classrooms',
                         style: TextStyle(
                           fontSize: 22,
@@ -318,7 +318,7 @@ class _ClassroomsScreenState extends State<ClassroomsScreen> {
                       Text(
                         'Manage your school classes and sections.',
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 13,
                         ),
                       ),
@@ -450,17 +450,17 @@ class _EmptyCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 56),
           child: Column(
             children: [
-              const Icon(Icons.meeting_room_outlined, size: 48, color: AppColors.textMuted),
+              Icon(Icons.meeting_room_outlined, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
               const SizedBox(height: 14),
               const Text(
                 'No classes yet',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Create the first class or section for this school.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 18),
               FilledButton.icon(

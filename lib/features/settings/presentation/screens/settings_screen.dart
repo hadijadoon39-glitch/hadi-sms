@@ -693,12 +693,12 @@ class _SettingsHome extends ConsumerWidget {
 
             const SizedBox(height: 25),
 
-            const Center(
+            Center(
               child: Text(
                 'HADI SMS v1.0.0 Enterprise',
                 style: TextStyle(
                   color:
-                  AppColors.textMuted,
+                  Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 11,
                   fontWeight:
                   FontWeight.w700,
@@ -919,10 +919,9 @@ class _Tile extends StatelessWidget {
                       overflow:
                       TextOverflow.ellipsis,
                       style:
-                      const TextStyle(
+                      TextStyle(
                         color:
-                        AppColors
-                            .textSecondary,
+                        Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 11,
                       ),
                     ),
@@ -930,10 +929,10 @@ class _Tile extends StatelessWidget {
                 ),
               ),
               trailing ??
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     color:
-                    AppColors.border,
+                    Theme.of(context).colorScheme.outline,
                   ),
             ],
           ),
@@ -1798,8 +1797,7 @@ class _Empty extends StatelessWidget {
     return Container(
       padding:
       const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface,
         borderRadius:
         BorderRadius.circular(16),
       ),
@@ -1808,10 +1806,9 @@ class _Empty extends StatelessWidget {
         textAlign:
         TextAlign.center,
         style:
-        const TextStyle(
+        TextStyle(
           color:
-          AppColors
-              .textSecondary,
+          Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ),
     );
@@ -1869,10 +1866,9 @@ class _ErrorView
               textAlign:
               TextAlign.center,
               style:
-              const TextStyle(
+              TextStyle(
                 color:
-                AppColors
-                    .textSecondary,
+                Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 12,
               ),
             ),

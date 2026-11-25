@@ -776,7 +776,7 @@ class _EventsScreenState extends State<EventsScreen> {
         .length;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: RefreshIndicator(
         onRefresh: _loadEvents,
         child: CustomScrollView(
@@ -865,12 +865,12 @@ class _EventsScreenState extends State<EventsScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment:
             CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Events',
                 style: TextStyle(
                   fontSize: 28,
@@ -878,11 +878,11 @@ class _EventsScreenState extends State<EventsScreen> {
                   letterSpacing: -0.7,
                 ),
               ),
-              SizedBox(height: 6),
+              const SizedBox(height: 6),
               Text(
                 'Plan school events, activities and important dates.',
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 13,
                 ),
               ),
@@ -1017,10 +1017,10 @@ class _EventsScreenState extends State<EventsScreen> {
                   ),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       color:
-                      AppColors.textSecondary,
+                      Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -1154,9 +1154,8 @@ class _EventsScreenState extends State<EventsScreen> {
                         maxLines: 2,
                         overflow:
                         TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors
-                              .textSecondary,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 12,
                         ),
                       ),
@@ -1240,14 +1239,14 @@ class _EventsScreenState extends State<EventsScreen> {
         Icon(
           icon,
           size: 14,
-          color: AppColors.textSecondary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
         const SizedBox(width: 5),
         Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1292,8 +1291,8 @@ class _EventsScreenState extends State<EventsScreen> {
                   ? 'Create your first school event.'
                   : 'Try another search term.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 12,
               ),
             ),

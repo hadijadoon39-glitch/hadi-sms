@@ -1360,10 +1360,10 @@ class _FinanceScreenState extends State<FinanceScreen> {
                   ),
                   isThreeLine: true,
                   trailing: isPaid
-                      ? const Icon(
+                      ? Icon(
                     Icons.lock_outline,
                     color:
-                    AppColors.textMuted,
+                    Theme.of(context).colorScheme.onSurfaceVariant,
                   )
                       : IconButton(
                     tooltip:
@@ -1586,9 +1586,8 @@ class _FinanceScreenState extends State<FinanceScreen> {
                                 Text(
                                   '$count Students',
                                   style:
-                                  const TextStyle(
-                                    color: AppColors
-                                        .textSecondary,
+                                  TextStyle(
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                     fontSize: 12,
                                     fontWeight:
                                     FontWeight.w700,
@@ -1685,9 +1684,9 @@ class _FinanceScreenState extends State<FinanceScreen> {
                 ),
                 child: Text(
                   '${classStudents.length} Students',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color:
-                    AppColors.textSecondary,
+                    Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 12,
                   ),
                 ),
@@ -1800,8 +1799,8 @@ class _FinanceScreenState extends State<FinanceScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 9,
             fontWeight: FontWeight.w700,
           ),
@@ -1938,9 +1937,9 @@ class _FinanceScreenState extends State<FinanceScreen> {
                         'Class $className-$section',
                         overflow:
                         TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color:
-                          AppColors.textSecondary,
+                          Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 11,
                         ),
                       ),
@@ -1951,9 +1950,9 @@ class _FinanceScreenState extends State<FinanceScreen> {
                         'ID $admission',
                         overflow:
                         TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color:
-                          AppColors.textSecondary,
+                          Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 11,
                         ),
                       ),
@@ -2167,9 +2166,9 @@ class _FinanceScreenState extends State<FinanceScreen> {
           children: [
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 color:
-                AppColors.textSecondary,
+                Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 9,
                 fontWeight:
                 FontWeight.w700,
@@ -2293,10 +2292,10 @@ class _FinanceScreenState extends State<FinanceScreen> {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       color:
-                      AppColors.textSecondary,
+                      Theme.of(context).colorScheme.onSurfaceVariant,
                       fontWeight:
                       FontWeight.w700,
                     ),
@@ -2501,10 +2500,10 @@ class _FinanceScreenState extends State<FinanceScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Monitor revenue, pending fees and collections.',
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 12,
             ),
           ),
@@ -2531,12 +2530,12 @@ class _FinanceScreenState extends State<FinanceScreen> {
 
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment:
             CrossAxisAlignment.start,
             children: [
-              Text(
+              const Text(
                 'Finance Hub',
                 style: TextStyle(
                   fontSize: 24,
@@ -2544,12 +2543,12 @@ class _FinanceScreenState extends State<FinanceScreen> {
                   FontWeight.w900,
                 ),
               ),
-              SizedBox(height: 4),
+              const SizedBox(height: 4),
               Text(
                 'Monitor revenue, pending fees and collections.',
                 style: TextStyle(
                   color:
-                  AppColors.textSecondary,
+                  Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 13,
                 ),
               ),
@@ -2683,12 +2682,11 @@ class _FinanceScreenState extends State<FinanceScreen> {
     return Container(
       padding:
       const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface,
         borderRadius:
         BorderRadius.circular(20),
         border: Border.all(
-          color: AppColors.border,
+          color: Theme.of(context).colorScheme.outline,
         ),
       ),
       child: Column(
@@ -2700,9 +2698,9 @@ class _FinanceScreenState extends State<FinanceScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color:
-                    AppColors.textSecondary,
+                    Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 12,
                     fontWeight:
                     FontWeight.w700,
@@ -2743,9 +2741,9 @@ class _FinanceScreenState extends State<FinanceScreen> {
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: const TextStyle(
+            style: TextStyle(
               color:
-              AppColors.textSecondary,
+              Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 11,
             ),
           ),
@@ -4062,13 +4060,12 @@ class _FinanceScreenState extends State<FinanceScreen> {
                             },
                           )
                         else
-                          const Text(
+                          Text(
                             'All Classes: each class will use its own Monthly Fee category.',
                             style:
                             TextStyle(
                               fontSize: 11,
-                              color: AppColors
-                                  .textSecondary,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         const SizedBox(
@@ -4474,7 +4471,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
                   ),
                 ),
                 const SizedBox(width: 14),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment:
                     CrossAxisAlignment.start,
@@ -4491,8 +4488,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
                       Text(
                         'Create, view, edit and manage fee amounts.',
                         style: TextStyle(
-                          color: AppColors
-                              .textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 12,
                         ),
                       ),
@@ -4555,19 +4551,19 @@ class _FinanceScreenState extends State<FinanceScreen> {
                 decoration:
                 BoxDecoration(
                   color:
-                  AppColors.background,
+                  Theme.of(context).scaffoldBackgroundColor,
                   borderRadius:
                   BorderRadius.circular(
                     14,
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'No fee categories found. Add Admission Fee or Monthly Fee first.',
                   textAlign:
                   TextAlign.center,
                   style: TextStyle(
                     color:
-                    AppColors.textSecondary,
+                    Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               )
@@ -4600,7 +4596,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
                       BoxDecoration(
                         border: Border.all(
                           color:
-                          AppColors.border,
+                          Theme.of(context).colorScheme.outline,
                         ),
                         borderRadius:
                         BorderRadius.circular(
@@ -4677,10 +4673,9 @@ class _FinanceScreenState extends State<FinanceScreen> {
                                     TextOverflow
                                         .ellipsis,
                                     style:
-                                    const TextStyle(
+                                    TextStyle(
                                       fontSize: 11,
-                                      color: AppColors
-                                          .textSecondary,
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                                 ],
@@ -5022,9 +5017,9 @@ class _FinanceScreenState extends State<FinanceScreen> {
             text,
             textAlign:
             TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color:
-              AppColors.textSecondary,
+              Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -5049,15 +5044,14 @@ class _FinanceScreenState extends State<FinanceScreen> {
               bottom: 14,
             ),
             decoration:
-            BoxDecoration(
-              color: Colors.white,
+            BoxDecoration(color: Theme.of(context).colorScheme.surface,
               borderRadius:
               BorderRadius.circular(
                 20,
               ),
               border: Border.all(
                 color:
-                AppColors.border,
+                Theme.of(context).colorScheme.outline,
               ),
             ),
             child:

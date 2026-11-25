@@ -71,7 +71,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     const SizedBox(height: 22),
                     const Text('Forgot Password?', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
                     const SizedBox(height: 8),
-                    const Text('اپنے account کی registered email لکھیں۔', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),
+                    Text('اپنے account کی registered email لکھیں۔', textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     const SizedBox(height: 24),
                     TextFormField(
                       controller: email,

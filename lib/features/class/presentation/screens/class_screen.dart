@@ -1612,7 +1612,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
       ),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment:
               CrossAxisAlignment.start,
@@ -1630,8 +1630,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                   'Manage classes and students class-wise.',
                   style: TextStyle(
                     color:
-                    AppColors
-                        .textSecondary,
+                    Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 13,
                   ),
                 ),
@@ -1726,13 +1725,12 @@ class _ClassesScreenState extends State<ClassesScreen> {
             mainAxisSize:
             MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons
                     .cloud_off_rounded,
                 size: 60,
                 color:
-                AppColors
-                    .textMuted,
+                Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               const SizedBox(
                 height: 16,
@@ -1766,7 +1764,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
         child: ListView(
           physics:
           const AlwaysScrollableScrollPhysics(),
-          children: const [
+          children: [
             SizedBox(
               height: 120,
             ),
@@ -1775,8 +1773,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                   .class_outlined,
               size: 70,
               color:
-              AppColors
-                  .textMuted,
+              Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             SizedBox(
               height: 16,
@@ -1924,10 +1921,9 @@ class _ClassesScreenState extends State<ClassesScreen> {
                           ? 'All sections'
                           : 'Section $section',
                       style:
-                      const TextStyle(
+                      TextStyle(
                         color:
-                        AppColors
-                            .textSecondary,
+                        Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 13,
                       ),
                     ),
@@ -1989,12 +1985,11 @@ class _ClassesScreenState extends State<ClassesScreen> {
                   ),
                 ],
               ),
-              const Icon(
+              Icon(
                 Icons
                     .chevron_right_rounded,
                 color:
-                AppColors
-                    .textSecondary,
+                Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ],
           ),
@@ -2137,8 +2132,7 @@ class _ClassStudentsSheetState
           .height *
           .88,
       decoration:
-      const BoxDecoration(
-        color: Colors.white,
+      BoxDecoration(color: Theme.of(context).colorScheme.surface,
         borderRadius:
         BorderRadius.vertical(
           top: Radius.circular(
@@ -2213,10 +2207,9 @@ class _ClassStudentsSheetState
                             ? 'All sections'
                             : 'Section $section',
                         style:
-                        const TextStyle(
+                        TextStyle(
                           color:
-                          AppColors
-                              .textSecondary,
+                          Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 12,
                         ),
                       ),
@@ -2372,13 +2365,12 @@ class _ClassStudentsSheetState
                   MainAxisSize
                       .min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons
                           .cloud_off_rounded,
                       size: 50,
                       color:
-                      AppColors
-                          .textMuted,
+                      Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(
                       height: 12,
@@ -2407,7 +2399,7 @@ class _ClassStudentsSheetState
                 : _students
                 .isEmpty
                 ? ListView(
-              children: const [
+              children: [
                 SizedBox(
                   height: 80,
                 ),
@@ -2416,8 +2408,7 @@ class _ClassStudentsSheetState
                       .people_outline_rounded,
                   size: 64,
                   color:
-                  AppColors
-                      .textMuted,
+                  Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 SizedBox(
                   height: 14,

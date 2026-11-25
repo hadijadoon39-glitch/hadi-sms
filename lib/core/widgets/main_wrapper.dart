@@ -102,12 +102,11 @@ class MainWrapper extends ConsumerWidget {
 
     return Scaffold(
       key: scaffoldKey,
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       drawer: const AppDrawer(),
       appBar: AppBar(
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         toolbarHeight: 68,
         leadingWidth: 58,
@@ -133,7 +132,7 @@ class MainWrapper extends ConsumerWidget {
           ),
         ],
       ),
-      body: SafeArea(top: false, bottom: false, child: ColoredBox(color: AppColors.background, child: child)),
+      body: SafeArea(top: false, bottom: false, child: ColoredBox(color: Theme.of(context).scaffoldBackgroundColor, child: child)),
     );
   }
 }
@@ -154,12 +153,12 @@ class _HeaderButton extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Material(
-            color: const Color(0xFFF8F8FC),
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(13),
             child: InkWell(
               onTap: onTap,
               borderRadius: BorderRadius.circular(13),
-              child: SizedBox(width: 42, height: 42, child: Icon(icon, color: AppColors.textPrimary, size: 21)),
+              child: SizedBox(width: 42, height: 42, child: Icon(icon, color: Theme.of(context).colorScheme.onSurface, size: 21)),
             ),
           ),
           if (hasBadge)
@@ -187,13 +186,14 @@ class _ProfileButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: AppColors.primary.withValues(alpha: .08),
+      color: scheme.primary.withValues(alpha: .12),
       shape: const CircleBorder(),
       child: InkWell(
         onTap: onTap,
         customBorder: const CircleBorder(),
-        child: const SizedBox(width: 42, height: 42, child: Icon(Icons.person_rounded, color: AppColors.primary, size: 21)),
+        child: SizedBox(width: 42, height: 42, child: Icon(Icons.person_rounded, color: scheme.primary, size: 21)),
       ),
     );
   }
@@ -208,6 +208,7 @@ class _SchoolBranding extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasLogo = logoUrl != null && logoUrl!.isNotEmpty;
+    final scheme = Theme.of(context).colorScheme;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 250),
       child: Row(
@@ -217,7 +218,7 @@ class _SchoolBranding extends StatelessWidget {
             width: 40,
             height: 40,
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .08), borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+            decoration: BoxDecoration(color: scheme.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(12), border: Border.all(color: scheme.outline)),
             child: hasLogo ? Image.network(logoUrl!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const _DefaultSchoolIcon()) : const _DefaultSchoolIcon(),
           ),
           const SizedBox(width: 9),
@@ -226,8 +227,8 @@ class _SchoolBranding extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: -.2)),
-                Text(session, style: const TextStyle(color: AppColors.primary, fontSize: 9, fontWeight: FontWeight.w900)),
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurface, fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: -.2)),
+                Text(session, style: TextStyle(color: scheme.primary, fontSize: 9, fontWeight: FontWeight.w900)),
               ],
             ),
           ),
@@ -240,7 +241,7 @@ class _SchoolBranding extends StatelessWidget {
 class _DefaultSchoolIcon extends StatelessWidget {
   const _DefaultSchoolIcon();
   @override
-  Widget build(BuildContext context) => const Center(child: Icon(Icons.school_rounded, color: AppColors.primary, size: 22));
+  Widget build(BuildContext context) => Center(child: Icon(Icons.school_rounded, color: Theme.of(context).colorScheme.primary, size: 22));
 }
 
 class _SchoolBrandingLoading extends StatelessWidget {
@@ -249,13 +250,14 @@ class _SchoolBrandingLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 40,
           height: 40,
-          decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: .08), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: scheme.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
           alignment: Alignment.center,
           child: const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2)),
         ),
@@ -264,8 +266,8 @@ class _SchoolBrandingLoading extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('HADI SMS', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
-            Text(session, style: const TextStyle(color: AppColors.primary, fontSize: 9, fontWeight: FontWeight.w900)),
+            Text('HADI SMS', style: TextStyle(color: scheme.onSurface, fontSize: 14, fontWeight: FontWeight.w900)),
+            Text(session, style: TextStyle(color: scheme.primary, fontSize: 9, fontWeight: FontWeight.w900)),
           ],
         ),
       ],

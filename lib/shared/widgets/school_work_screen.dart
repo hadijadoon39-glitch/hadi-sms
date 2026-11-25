@@ -846,11 +846,11 @@ class _SchoolWorkScreenState extends State<SchoolWorkScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(widget.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                      FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(widget.title, maxLines: 1, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900))),
                       const SizedBox(height: 3),
-                      const Text(
+                      Text(
                         'Class/section targeting, student selection, start and due dates.',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
                       ),
                     ],
                   ),
@@ -1053,7 +1053,7 @@ class _EmptyCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
           child: Column(
             children: [
-              const Icon(Icons.event_note_outlined, size: 46, color: AppColors.textMuted),
+              Icon(Icons.event_note_outlined, size: 46, color: Theme.of(context).colorScheme.onSurfaceVariant),
               const SizedBox(height: 12),
               Text('No $view ${label.toLowerCase()} found', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
               if (canManage && view == 'current') ...[

@@ -95,7 +95,7 @@ class _AcademicScreenState extends State<AcademicScreen> {
       final title = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Academic Hub', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -0.5)),
         const SizedBox(height: 4),
-        Text('Configure your classes, subjects, and sessions.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
+        Text('Configure your classes, subjects, and sessions.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       ]);
       final addButton = FilledButton.tonalIcon(onPressed: () => context.go('/student'), icon: const Icon(Icons.add_rounded, size: 20), label: const Text('Add Class'));
       if (compact) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, const SizedBox(height: 14), SizedBox(width: double.infinity, child: addButton)]);
@@ -116,7 +116,7 @@ class _AcademicScreenState extends State<AcademicScreen> {
             const SizedBox(width: 16),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Active Academic Session', overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-              Text(current?['name']?.toString() ?? 'No current session', overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              Text(current?['name']?.toString() ?? 'No current session', overflow: TextOverflow.ellipsis, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13)),
             ])),
             if (!compact) TextButton(onPressed: _manageSessions, child: const Text('Manage Sessions')),
           ]);
@@ -234,7 +234,7 @@ class _AcademicScreenState extends State<AcademicScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(height: 3),
-      Text(sub, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
+      Text(sub, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
     ]);
   }
 
@@ -254,9 +254,9 @@ class _AcademicScreenState extends State<AcademicScreen> {
           final className = c['name']?.toString() ?? 'Unnamed Class';
           final sectionName = c['section_name']?.toString().trim() ?? '';
           return Card(clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => context.go('/student'), borderRadius: BorderRadius.circular(20), child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [Expanded(child: Text(className, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18))), const SizedBox(width: 8), const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.border)]),
+            Row(children: [Expanded(child: Text(className, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18))), const SizedBox(width: 8), Icon(Icons.arrow_forward_rounded, size: 16, color: Theme.of(context).colorScheme.outline)]),
             const Spacer(),
-            Row(children: [const Icon(Icons.segment_rounded, size: 14, color: AppColors.textSecondary), const SizedBox(width: 4), Expanded(child: Text(sectionName.isEmpty ? 'Manage class and students' : sectionName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w600))), const Icon(Icons.arrow_forward_rounded, size: 15, color: AppColors.textSecondary)]),
+            Row(children: [Icon(Icons.segment_rounded, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant), const SizedBox(width: 4), Expanded(child: Text(sectionName.isEmpty ? 'Manage class and students' : sectionName, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w600))), Icon(Icons.arrow_forward_rounded, size: 15, color: Theme.of(context).colorScheme.onSurfaceVariant)]),
           ]))));
         },
       );
@@ -264,11 +264,11 @@ class _AcademicScreenState extends State<AcademicScreen> {
   }
 
   Widget _shimmerGrid() {
-    return Shimmer.fromColors(baseColor: Colors.grey.shade100, highlightColor: Colors.white, child: LayoutBuilder(builder: (context, constraints) {
+    return Shimmer.fromColors(baseColor: Theme.of(context).colorScheme.surfaceContainerLow, highlightColor: Theme.of(context).colorScheme.surfaceContainerHigh, child: LayoutBuilder(builder: (context, constraints) {
       final columns = constraints.maxWidth >= 1000 ? 4 : constraints.maxWidth >= 620 ? 3 : constraints.maxWidth >= 360 ? 2 : 1;
-      return GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: columns, mainAxisSpacing: 16, crossAxisSpacing: 16, childAspectRatio: columns == 1 ? 2.7 : 1.3, children: List.generate(4, (i) => Container(decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)))));
+      return GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: columns, mainAxisSpacing: 16, crossAxisSpacing: 16, childAspectRatio: columns == 1 ? 2.7 : 1.3, children: List.generate(4, (i) => Container(decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(20)))));
     }));
   }
 
-  Widget _buildEmptyState() => Container(padding: const EdgeInsets.symmetric(vertical: 48), alignment: Alignment.center, child: const Text('No classes registered yet.', style: TextStyle(color: AppColors.textSecondary)));
+  Widget _buildEmptyState() => Container(padding: const EdgeInsets.symmetric(vertical: 48), alignment: Alignment.center, child: Text('No classes registered yet.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)));
 }

@@ -27,7 +27,7 @@ class AppDrawer extends ConsumerWidget {
 
     return Drawer(
       width: 292,
-      backgroundColor: AppColors.primaryLight,
+      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
       child: SafeArea(
         child: Column(
           children: [
@@ -245,7 +245,7 @@ class AppDrawer extends ConsumerWidget {
                   const SizedBox(height: 8),
 
                   Divider(
-                    color: AppColors.border,
+                    color: Theme.of(context).colorScheme.outline,
                     height: 1,
                   ),
 
@@ -319,7 +319,7 @@ class AppDrawer extends ConsumerWidget {
                   size: 20,
                   color: active
                       ? Colors.white
-                      : AppColors.textSecondary,
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
 
                 const SizedBox(width: 12),
@@ -332,7 +332,7 @@ class AppDrawer extends ConsumerWidget {
                     style: TextStyle(
                       color: active
                           ? Colors.white
-                          : AppColors.textPrimary,
+                          : Theme.of(context).colorScheme.onSurface,
                       fontSize: 12.5,
                       fontWeight: active
                           ? FontWeight.w700
@@ -524,18 +524,18 @@ class _Header extends StatelessWidget {
 
           Expanded(
             child: branding.when(
-              loading: () => _schoolText('Loading...'),
-              error: (_, __) => _schoolText('HADI SMS'),
-              data: (data) => _schoolText(data.name),
+              loading: () => _schoolText(context, 'Loading...'),
+              error: (_, __) => _schoolText(context, 'HADI SMS'),
+              data: (data) => _schoolText(context, data.name),
             ),
           ),
 
           IconButton(
             tooltip: 'Close',
             onPressed: onClose,
-            icon: const Icon(
+            icon: Icon(
               Icons.close_rounded,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -543,7 +543,7 @@ class _Header extends StatelessWidget {
     );
   }
 
-  Widget _schoolText(String name) {
+  Widget _schoolText(BuildContext context, String name) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -551,17 +551,17 @@ class _Header extends StatelessWidget {
           name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 17,
             fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(height: 2),
-        const Text(
+        Text(
           'School Management',
           style: TextStyle(
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 10,
           ),
         ),
@@ -591,10 +591,10 @@ class _UserCard extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppColors.surface,
+          color: Theme.of(context).colorScheme.surface,
         ),
       ),
       child: Row(
@@ -621,8 +621,8 @@ class _UserCard extends StatelessWidget {
                       : fullName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w700,
                     fontSize: 12,
                   ),
@@ -633,8 +633,8 @@ class _UserCard extends StatelessWidget {
                       : role.toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 10,
                   ),
                 ),
@@ -787,24 +787,24 @@ class _Action extends StatelessWidget {
           vertical: 10,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: AppColors.border,
+            color: Theme.of(context).colorScheme.outline,
           ),
         ),
         child: Column(
           children: [
             Icon(
               icon,
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               size: 18,
             ),
             const SizedBox(height: 4),
             Text(
               title,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 9,
               ),
             ),

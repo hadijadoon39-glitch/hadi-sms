@@ -622,7 +622,7 @@ class _SmallHeaderButton
 
             border: Border.all(
               color:
-                  AppColors.border,
+                  Theme.of(context).colorScheme.outline,
             ),
           ),
 
@@ -911,7 +911,7 @@ class _StatCard
 
         border: Border.all(
           color:
-              AppColors.border,
+              Theme.of(context).colorScheme.outline,
         ),
 
         boxShadow: [
@@ -1036,7 +1036,7 @@ class _AttendanceCard
 
               Padding(
                 padding:
-                    EdgeInsets.only(bottom: 4),
+                    const EdgeInsets.only(bottom: 4),
                 child: Text(
                   'overall attendance',
                   style: TextStyle(
@@ -1482,7 +1482,7 @@ class _QuickActionCard
 
             border: Border.all(
               color:
-                  AppColors.border,
+                  Theme.of(context).colorScheme.outline,
             ),
 
             boxShadow: [
@@ -1878,7 +1878,7 @@ class _RecentActivity
           if (activities.isEmpty)
             Padding(
               padding:
-                  EdgeInsets.symmetric(
+                  const EdgeInsets.symmetric(
                 vertical: 22,
               ),
               child: Center(
@@ -2077,7 +2077,7 @@ class _Panel
         border:
             Border.all(
           color:
-              AppColors.border,
+              Theme.of(context).colorScheme.outline,
         ),
 
         boxShadow: [

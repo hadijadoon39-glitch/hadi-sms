@@ -85,7 +85,7 @@ class _LeaveManagementScreenState extends State<LeaveManagementScreen> {
                       if (d != null) setDialogState(() { start = d; if (end.isBefore(start)) end = start; });
                     },
                     icon: const Icon(Icons.calendar_today),
-                    label: Text('From ' + _fmtDate(start)),
+                    label: Text('From ${_fmtDate(start)}'),
                   )),
                   const SizedBox(width: 8),
                   Expanded(child: OutlinedButton.icon(
@@ -94,7 +94,7 @@ class _LeaveManagementScreenState extends State<LeaveManagementScreen> {
                       if (d != null) setDialogState(() => end = d);
                     },
                     icon: const Icon(Icons.event),
-                    label: Text('To ' + _fmtDate(end)),
+                    label: Text('To ${_fmtDate(end)}'),
                   )),
                 ]),
                 const SizedBox(height: 12),
@@ -128,7 +128,7 @@ class _LeaveManagementScreenState extends State<LeaveManagementScreen> {
       _message('Leave request submitted.');
       await _load();
     } catch (e) {
-      _message('Could not submit leave: ' + e.toString(), true);
+      _message('Could not submit leave: $e', true);
     } finally {
       type.dispose();
       reason.dispose();
@@ -148,16 +148,14 @@ class _LeaveManagementScreenState extends State<LeaveManagementScreen> {
       _message(status == 'approved' ? 'Leave approved.' : 'Leave rejected.');
       await _load();
     } catch (e) {
-      _message('Could not update leave: ' + e.toString(), true);
+      _message('Could not update leave: $e', true);
     } finally {
       if (mounted) setState(() => _working = false);
     }
   }
 
   String _fmtDate(DateTime value) =>
-      value.year.toString().padLeft(4, '0') + '-' +
-      value.month.toString().padLeft(2, '0') + '-' +
-      value.day.toString().padLeft(2, '0');
+      '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
 
   void _message(String text, [bool error = false]) {
     if (!mounted) return;
@@ -175,7 +173,7 @@ class _LeaveManagementScreenState extends State<LeaveManagementScreen> {
 
     return MainWrapper(
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _working ? null : _applyLeave,
           icon: const Icon(Icons.add_task_rounded),
@@ -190,7 +188,7 @@ class _LeaveManagementScreenState extends State<LeaveManagementScreen> {
               const SizedBox(height: 4),
               Text(
                 _canManage ? 'Review and manage school leave requests.' : 'Submit and track your leave requests.',
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 18),
               Wrap(
@@ -226,7 +224,7 @@ class _LeaveManagementScreenState extends State<LeaveManagementScreen> {
             ? AppColors.error
             : status == 'pending'
                 ? AppColors.warning
-                : AppColors.textSecondary;
+                : Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
@@ -239,10 +237,8 @@ class _LeaveManagementScreenState extends State<LeaveManagementScreen> {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(profile['full_name']?.toString() ?? 'User', style: const TextStyle(fontWeight: FontWeight.w800)),
               Text(
-                (row['leave_type']?.toString() ?? 'Leave') + ' • ' +
-                (row['start_date']?.toString() ?? '—') + ' → ' +
-                (row['end_date']?.toString() ?? '—'),
-                style: const TextStyle(color: AppColors.textSecondary),
+                '${row['leave_type']?.toString() ?? 'Leave'} • ${row['start_date']?.toString() ?? '—'} → ${row['end_date']?.toString() ?? '—'}',
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ])),
             Chip(label: Text(status.toUpperCase()), backgroundColor: color.withValues(alpha: .12)),

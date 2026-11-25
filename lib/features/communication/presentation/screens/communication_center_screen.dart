@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/demo/demo_mode.dart';
 import '../../../../core/network/supabase_client.dart';
 import '../../../../core/widgets/main_wrapper.dart';
 import '../controllers/communication_controller.dart';
@@ -69,41 +70,50 @@ class _CommunicationCenterScreenState
     }
 
     try {
-      final currentUser = _client.auth.currentUser;
+      if (DemoMode.enabled) {
+        _schoolId = DemoMode.schoolId;
+        _userId = 'demo-user';
+        _role =
+            DemoMode.role == 'school_admin' ? 'principal' : DemoMode.role;
+      } else {
+        final currentUser = _client.auth.currentUser;
 
-      if (currentUser == null) {
-        throw Exception('آپ لاگ اِن نہیں ہیں۔');
-      }
+        if (currentUser == null) {
+          throw Exception('آپ لاگ اِن نہیں ہیں۔');
+        }
 
-      final profile = await _client
-          .from('profiles')
-          .select('school_id,role,is_active')
-          .eq('id', currentUser.id)
-          .maybeSingle();
+        final profile = await _client
+            .from('profiles')
+            .select('school_id,role,is_active')
+            .eq('id', currentUser.id)
+            .maybeSingle();
 
-      final dynamic schoolValue = profile?['school_id'];
+        final dynamic schoolValue = profile?['school_id'];
 
-      final int? schoolId = schoolValue is num
-          ? schoolValue.toInt()
-          : int.tryParse(
-        schoolValue?.toString() ?? '',
-      );
-
-      if (schoolId == null) {
-        throw Exception(
-          'آپ کے اکاؤنٹ کے ساتھ اسکول منسلک نہیں ہے۔',
+        final int? resolvedSchoolId = schoolValue is num
+            ? schoolValue.toInt()
+            : int.tryParse(
+          schoolValue?.toString() ?? '',
         );
+
+        if (resolvedSchoolId == null) {
+          throw Exception(
+            'آپ کے اکاؤنٹ کے ساتھ اسکول منسلک نہیں ہے۔',
+          );
+        }
+
+        if (profile?['is_active'] == false) {
+          throw Exception(
+            'آپ کا اکاؤنٹ غیر فعال ہے۔',
+          );
+        }
+
+        _schoolId = resolvedSchoolId;
+        _userId = currentUser.id;
+        _role = profile?['role']?.toString() ?? '';
       }
 
-      if (profile?['is_active'] == false) {
-        throw Exception(
-          'آپ کا اکاؤنٹ غیر فعال ہے۔',
-        );
-      }
-
-      _schoolId = schoolId;
-      _userId = currentUser.id;
-      _role = profile?['role']?.toString() ?? '';
+      final schoolId = _schoolId!;
 
       final repository =
       ref.read(communicationRepositoryProvider);
@@ -139,7 +149,7 @@ class _CommunicationCenterScreenState
             .where(
               (userData) =>
           userData['id']?.toString() !=
-              currentUser.id,
+              _userId,
         )
             .toList();
 
@@ -1153,20 +1163,25 @@ class _CommunicationCenterScreenState
                 width: 12,
               ),
 
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment:
                   CrossAxisAlignment
                       .start,
                   children: [
-                    Text(
-                      'Communication',
-                      style:
-                      TextStyle(
-                        fontSize: 23,
-                        fontWeight:
-                        FontWeight
-                            .w900,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Communication',
+                        maxLines: 1,
+                        style:
+                        TextStyle(
+                          fontSize: 23,
+                          fontWeight:
+                          FontWeight
+                              .w900,
+                        ),
                       ),
                     ),
                     SizedBox(
@@ -1176,8 +1191,7 @@ class _CommunicationCenterScreenState
                       'Announcements, team chat and school communication',
                       style:
                       TextStyle(
-                        color: AppColors
-                            .textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 12,
                       ),
                     ),
@@ -1547,9 +1561,8 @@ class _CommunicationCenterScreenState
                       TextOverflow
                           .ellipsis,
                       style:
-                      const TextStyle(
-                        color: AppColors
-                            .textSecondary,
+                      TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         height: 1.4,
                       ),
                     ),
@@ -1572,9 +1585,8 @@ class _CommunicationCenterScreenState
                             'created_at'],
                           ),
                           style:
-                          const TextStyle(
-                            color: AppColors
-                                .textMuted,
+                          TextStyle(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             fontSize: 10,
                           ),
                         ),
@@ -1829,11 +1841,11 @@ class _CommunicationCenterScreenState
             vertical: 8,
           ),
           decoration:
-          const BoxDecoration(
+          BoxDecoration(
             border: Border(
               bottom: BorderSide(
                 color:
-                AppColors.border,
+                Theme.of(context).colorScheme.outline,
               ),
             ),
           ),
@@ -1995,7 +2007,7 @@ class _CommunicationCenterScreenState
               ? null
               : Border.all(
             color:
-            AppColors.border,
+            Theme.of(context).colorScheme.outline,
           ),
         ),
         child: Column(
@@ -2050,8 +2062,7 @@ class _CommunicationCenterScreenState
               TextStyle(
                 color: mine
                     ? Colors.white70
-                    : AppColors
-                    .textMuted,
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 9,
               ),
             ),
@@ -2155,9 +2166,8 @@ class _CommunicationCenterScreenState
               textAlign:
               TextAlign.center,
               style:
-              const TextStyle(
-                color: AppColors
-                    .textSecondary,
+              TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight:
                 FontWeight.w700,
               ),
@@ -2385,11 +2395,11 @@ class _ComposerState
           12,
         ),
         decoration:
-        const BoxDecoration(
+        BoxDecoration(
           border: Border(
             top: BorderSide(
               color:
-              AppColors.border,
+              Theme.of(context).colorScheme.outline,
             ),
           ),
         ),

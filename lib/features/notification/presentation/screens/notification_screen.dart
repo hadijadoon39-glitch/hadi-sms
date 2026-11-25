@@ -1098,12 +1098,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 const SizedBox(
                   height: 4,
                 ),
-                const Text(
+                Text(
                   'Stay updated with school alerts.',
                   style: TextStyle(
                     color:
-                    AppColors
-                        .textSecondary,
+                    Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 13,
                   ),
                 ),
@@ -1201,20 +1200,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       return ListView(
         physics:
         const AlwaysScrollableScrollPhysics(),
-        children: const [
-          SizedBox(
+        children: [
+          const SizedBox(
             height: 150,
           ),
           Icon(
             Icons
                 .notifications_none_rounded,
             size: 64,
-            color: AppColors.border,
+            color: Theme.of(context).colorScheme.outline,
           ),
-          SizedBox(
+          const SizedBox(
             height: 16,
           ),
-          Center(
+          const Center(
             child: Text(
               'No notifications',
               style: TextStyle(
@@ -1224,7 +1223,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
             ),
           ),
-          SizedBox(
+          const SizedBox(
             height: 8,
           ),
           Center(
@@ -1232,8 +1231,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               'Add your first school notification.',
               style: TextStyle(
                 color:
-                AppColors
-                    .textSecondary,
+                Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -1313,7 +1311,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       color: unread
           ? AppColors.primary
           .withValues(alpha: 0.02)
-          : Colors.white,
+          : Theme.of(context).colorScheme.surface,
       child: InkWell(
         onTap: () {
           _markAsRead(
@@ -1331,16 +1329,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 backgroundColor:
                 unread
                     ? AppColors.primary
-                    : AppColors
-                    .background,
+                    : Theme.of(context).scaffoldBackgroundColor,
                 child: Icon(
                   _notificationIcon(
                     type,
                   ),
                   color: unread
                       ? Colors.white
-                      : AppColors
-                      .textMuted,
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                   size: 20,
                 ),
               ),
@@ -1372,11 +1368,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     Text(
                       message,
                       style:
-                      const TextStyle(
+                      TextStyle(
                         fontSize: 13,
                         color:
-                        AppColors
-                            .textSecondary,
+                        Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     if (expiresAt !=
@@ -1387,11 +1382,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       Text(
                         'Expires: ${_formatDateTime(expiresAt)}',
                         style:
-                        const TextStyle(
+                        TextStyle(
                           fontSize: 11,
                           color:
-                          AppColors
-                              .textMuted,
+                          Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -1450,12 +1444,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                     ],
                     child:
-                    const Icon(
+                    Icon(
                       Icons
                           .more_vert_rounded,
                       color:
-                      AppColors
-                          .textMuted,
+                      Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],

@@ -362,7 +362,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   borderRadius:
                   BorderRadius.circular(40),
                   border: Border.all(
-                    color: AppColors.border,
+                    color: Theme.of(context).colorScheme.outline,
                   ),
                 ),
                 child: _loading
@@ -454,8 +454,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (email.isNotEmpty)
             Text(
               email,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 12,
               ),
             ),
@@ -501,7 +501,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           height: 44,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: AppColors.background,
+            color: Theme.of(context).scaffoldBackgroundColor,
             borderRadius:
             BorderRadius.circular(10),
           ),
@@ -515,17 +515,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Icons.broken_image_outlined,
             ),
           )
-              : const Icon(
+              : Icon(
             Icons.image_outlined,
             color:
-            AppColors.textSecondary,
+            Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
-        title: const Text(
+        title: Text(
           'School Logo',
           style: TextStyle(
             color:
-            AppColors.textSecondary,
+            Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 11,
             fontWeight: FontWeight.bold,
           ),
@@ -534,9 +534,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           hasLogo
               ? 'Logo saved to School Profile'
               : 'No school logo uploaded yet',
-          style: const TextStyle(
+          style: TextStyle(
             color:
-            AppColors.textPrimary,
+            Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w600,
             fontSize: 13,
           ),
@@ -559,10 +559,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w800,
-        color: AppColors.textPrimary,
+        color: Theme.of(context).colorScheme.onSurface,
       ),
     );
   }
@@ -579,23 +579,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
         leading: Icon(
           icon,
           color:
-          AppColors.textSecondary,
+          Theme.of(context).colorScheme.onSurfaceVariant,
           size: 20,
         ),
         title: Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color:
-            AppColors.textSecondary,
+            Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 11,
             fontWeight: FontWeight.bold,
           ),
         ),
         subtitle: Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             color:
-            AppColors.textPrimary,
+            Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w600,
             fontSize: 15,
           ),
@@ -627,9 +627,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         subtitle: Text(
           sub,
-          style: const TextStyle(
+          style: TextStyle(
             color:
-            AppColors.textSecondary,
+            Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 12,
           ),
         ),

@@ -804,7 +804,7 @@ class _ResultsContent
         ),
 
         children: [
-          _header(),
+          _header(context),
 
           const SizedBox(
             height:
@@ -835,6 +835,7 @@ class _ResultsContent
           ),
 
           _searchBox(
+            context,
             ref,
             search,
           ),
@@ -874,10 +875,9 @@ class _ResultsContent
               Text(
                 '${results.length} result(s)',
                 style:
-                const TextStyle(
+                TextStyle(
                   color:
-                  AppColors
-                      .textSecondary,
+                  Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize:
                   11,
                 ),
@@ -891,13 +891,14 @@ class _ResultsContent
           ),
 
           if (results.isEmpty)
-            _empty()
+            _empty(context)
           else
             ...results
                 .take(50)
                 .map(
                   (result) =>
                   _resultTile(
+                    context,
                     result,
                   ),
             ),
@@ -910,8 +911,8 @@ class _ResultsContent
   /// HEADER
   /// =============================================================
 
-  Widget _header() {
-    return const Column(
+  Widget _header(BuildContext context) {
+    return Column(
       crossAxisAlignment:
       CrossAxisAlignment.start,
       children: [
@@ -938,8 +939,7 @@ class _ResultsContent
           style:
           TextStyle(
             color:
-            AppColors
-                .textSecondary,
+            Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize:
             13,
           ),
@@ -1058,6 +1058,7 @@ class _ResultsContent
   /// =============================================================
 
   Widget _searchBox(
+      BuildContext context,
       WidgetRef ref,
       String value,
       ) {
@@ -1104,8 +1105,7 @@ class _ResultsContent
         filled:
         true,
 
-        fillColor:
-        Colors.white,
+        fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
 
         border:
         OutlineInputBorder(
@@ -1114,9 +1114,9 @@ class _ResultsContent
             15,
           ),
           borderSide:
-          const BorderSide(
+          BorderSide(
             color:
-            AppColors.border,
+            Theme.of(context).colorScheme.outline,
           ),
         ),
 
@@ -1127,9 +1127,9 @@ class _ResultsContent
             15,
           ),
           borderSide:
-          const BorderSide(
+          BorderSide(
             color:
-            AppColors.border,
+            Theme.of(context).colorScheme.outline,
           ),
         ),
 
@@ -1313,6 +1313,7 @@ class _ResultsContent
   /// =============================================================
 
   Widget _resultTile(
+      BuildContext context,
       Map<String, dynamic> result,
       ) {
     final student =
@@ -1403,9 +1404,9 @@ class _ResultsContent
         ),
 
         side:
-        const BorderSide(
+        BorderSide(
           color:
-          AppColors.border,
+          Theme.of(context).colorScheme.outline,
         ),
       ),
 
@@ -1432,7 +1433,7 @@ class _ResultsContent
                   .withValues(
                 alpha: .08,
               )
-                  : AppColors.background,
+                  : Theme.of(context).scaffoldBackgroundColor,
 
               child:
               Text(
@@ -1485,12 +1486,11 @@ class _ResultsContent
                     Text(
                       'Admission: $admission',
                       style:
-                      const TextStyle(
+                      TextStyle(
                         fontSize:
                         10,
                         color:
-                        AppColors
-                            .textSecondary,
+                        Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
 
@@ -1506,12 +1506,11 @@ class _ResultsContent
                     overflow:
                     TextOverflow.ellipsis,
                     style:
-                    const TextStyle(
+                    TextStyle(
                       fontSize:
                       10,
                       color:
-                      AppColors
-                          .textSecondary,
+                      Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -1550,24 +1549,22 @@ class _ResultsContent
                   Text(
                     '${percentage.toStringAsFixed(1)}%',
                     style:
-                    const TextStyle(
+                    TextStyle(
                       fontSize:
                       11,
                       color:
-                      AppColors
-                          .textSecondary,
+                      Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   )
                 else
                   Text(
                     'Marks: ${obtained.toStringAsFixed(0)}',
                     style:
-                    const TextStyle(
+                    TextStyle(
                       fontSize:
                       11,
                       color:
-                      AppColors
-                          .textSecondary,
+                      Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
               ],
@@ -1582,7 +1579,7 @@ class _ResultsContent
   /// EMPTY
   /// =============================================================
 
-  Widget _empty() {
+  Widget _empty(BuildContext context) {
     return Container(
       padding:
       const EdgeInsets.all(
@@ -1590,9 +1587,7 @@ class _ResultsContent
       ),
 
       decoration:
-      BoxDecoration(
-        color:
-        Colors.white,
+      BoxDecoration(color: Theme.of(context).colorScheme.surface,
 
         borderRadius:
         BorderRadius.circular(
@@ -1602,20 +1597,19 @@ class _ResultsContent
         border:
         Border.all(
           color:
-          AppColors.border,
+          Theme.of(context).colorScheme.outline,
         ),
       ),
 
       child:
-      const Column(
+      Column(
         children: [
           Icon(
             Icons.assignment_outlined,
             size:
             48,
             color:
-            AppColors
-                .textSecondary,
+            Theme.of(context).colorScheme.onSurfaceVariant,
           ),
 
           SizedBox(
@@ -1646,8 +1640,7 @@ class _ResultsContent
             style:
             TextStyle(
               color:
-              AppColors
-                  .textSecondary,
+              Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize:
               10,
             ),
@@ -1692,9 +1685,7 @@ class _ErrorView
           ),
 
           decoration:
-          BoxDecoration(
-            color:
-            Colors.white,
+          BoxDecoration(color: Theme.of(context).colorScheme.surface,
 
             borderRadius:
             BorderRadius.circular(
@@ -1751,10 +1742,9 @@ class _ErrorView
                 textAlign:
                 TextAlign.center,
                 style:
-                const TextStyle(
+                TextStyle(
                   color:
-                  AppColors
-                      .textSecondary,
+                  Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize:
                   10,
                 ),

@@ -238,7 +238,7 @@ class LibraryScreen extends ConsumerWidget {
 
     return MainWrapper(
       child: Scaffold(
-        backgroundColor: const Color(0xFFF7F8FA),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(libraryBooksProvider);
@@ -284,7 +284,7 @@ class LibraryScreen extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
-                  child: _buildAllBooksTitle(booksAsync),
+                  child: _buildAllBooksTitle(context, booksAsync),
                 ),
               ),
 
@@ -372,7 +372,7 @@ class LibraryScreen extends ConsumerWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _title(),
+                _title(context),
                 const SizedBox(height: 16),
                 _addButton(context),
               ],
@@ -381,7 +381,7 @@ class LibraryScreen extends ConsumerWidget {
 
           return Row(
             children: [
-              Expanded(child: _title()),
+              Expanded(child: _title(context)),
               _addButton(context),
             ],
           );
@@ -390,7 +390,7 @@ class LibraryScreen extends ConsumerWidget {
     );
   }
 
-  Widget _title() {
+  Widget _title(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -419,10 +419,10 @@ class LibraryScreen extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Manage books class-wise, issues and returns.',
           style: TextStyle(
-            color: Colors.black54,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 14,
           ),
         ),
@@ -576,8 +576,7 @@ class LibraryScreen extends ConsumerWidget {
               return Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: const Text(
@@ -643,6 +642,7 @@ class LibraryScreen extends ConsumerWidget {
   }
 
   Widget _buildAllBooksTitle(
+      BuildContext context,
       AsyncValue<List<LibraryBook>> booksAsync,
       ) {
     final count = booksAsync.valueOrNull?.length ?? 0;
@@ -660,8 +660,8 @@ class LibraryScreen extends ConsumerWidget {
         ),
         Text(
           '$count records',
-          style: const TextStyle(
-            color: Colors.black54,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1174,8 +1174,7 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: Colors.black.withValues(alpha: .05),
@@ -1211,8 +1210,8 @@ class _StatCard extends StatelessWidget {
               children: [
                 Text(
                   item.title,
-                  style: const TextStyle(
-                    color: Colors.black54,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 13,
                   ),
                 ),
@@ -1250,8 +1249,7 @@ class _ClassCard extends StatelessWidget {
         ? '$bookCount books'
         : '${classItem.sectionName} • $bookCount books';
 
-    return Material(
-      color: Colors.white,
+    return Material(color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -1297,17 +1295,17 @@ class _ClassCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        color: Colors.black54,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 12,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: Colors.black38,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ],
           ),
@@ -1341,8 +1339,7 @@ class _BookCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: Colors.black.withValues(alpha: .06),
@@ -1418,8 +1415,8 @@ class _BookCard extends StatelessWidget {
                 : book.author,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.black54,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 13,
             ),
           ),
@@ -1475,9 +1472,9 @@ class _BookCard extends StatelessWidget {
                   'ISBN: ${book.isbn}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
-                    color: Colors.black45,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
             ],
@@ -1507,16 +1504,15 @@ class _EmptyBooks extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 0, 20, 30),
       padding: const EdgeInsets.all(40),
-      decoration: BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Icon(
             Icons.menu_book_outlined,
             size: 55,
-            color: Colors.black26,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           SizedBox(height: 12),
           Text(
@@ -1530,7 +1526,7 @@ class _EmptyBooks extends StatelessWidget {
           Text(
             'Add books for your classes.',
             style: TextStyle(
-              color: Colors.black54,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],

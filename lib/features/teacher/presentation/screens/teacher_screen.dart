@@ -756,9 +756,8 @@ class _TeacherScreenState
                                 ? 'Photo and documents can be managed from the teacher card.'
                                 : 'Photo and documents can be added after saving.',
                             style:
-                            const TextStyle(
-                              color: AppColors
-                                  .textSecondary,
+                            TextStyle(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                               fontSize: 11,
                             ),
                           ),
@@ -1489,7 +1488,7 @@ class _TeacherScreenState
                   mainAxisSize:
                   MainAxisSize.min,
                   children: [
-                    const Align(
+                    Align(
                       alignment:
                       Alignment
                           .centerLeft,
@@ -1498,8 +1497,7 @@ class _TeacherScreenState
                         style:
                         TextStyle(
                           color:
-                          AppColors
-                              .textSecondary,
+                          Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize:
                           12,
                         ),
@@ -1992,9 +1990,8 @@ class _TeacherContent
                 Text(
                   '$totalTeachers teacher${totalTeachers == 1 ? '' : 's'} • Manage faculty and classes',
                   style:
-                  const TextStyle(
-                    color: AppColors
-                        .textSecondary,
+                  TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 11,
                   ),
                 ),
@@ -2176,8 +2173,8 @@ class _TeacherContent
                           '$gender • $subject',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: AppColors.textSecondary, fontSize: 10),
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10),
                         ),
                       ],
                     ),
@@ -2212,7 +2209,7 @@ class _TeacherContent
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppColors.background,
+                  color: Theme.of(context).scaffoldBackgroundColor,
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Row(
@@ -2232,10 +2229,10 @@ class _TeacherContent
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Assigned Class',
                             style: TextStyle(
-                                fontSize: 9, color: AppColors.textSecondary),
+                                fontSize: 9, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -2260,16 +2257,16 @@ class _TeacherContent
               if (email.isNotEmpty)
                 Row(
                   children: [
-                    const Icon(Icons.email_outlined,
-                        size: 15, color: AppColors.textSecondary),
+                    Icon(Icons.email_outlined,
+                        size: 15, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         email,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 10, color: AppColors.textSecondary),
+                        style: TextStyle(
+                            fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ),
                   ],
@@ -2280,13 +2277,13 @@ class _TeacherContent
                   padding: const EdgeInsets.only(top: 5),
                   child: Row(
                     children: [
-                      const Icon(Icons.phone_outlined,
-                          size: 15, color: AppColors.textSecondary),
+                      Icon(Icons.phone_outlined,
+                          size: 15, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       const SizedBox(width: 6),
                       Text(
                         phone,
-                        style: const TextStyle(
-                            fontSize: 10, color: AppColors.textSecondary),
+                        style: TextStyle(
+                            fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -2431,9 +2428,9 @@ class _TeacherLoading
       child:
       Shimmer.fromColors(
         baseColor:
-        Colors.grey.shade200,
+        Theme.of(context).colorScheme.surfaceContainerLow,
         highlightColor:
-        Colors.white,
+        Theme.of(context).colorScheme.surfaceContainerHigh,
         child:
         GridView.count(
           crossAxisCount:
@@ -2544,10 +2541,9 @@ class _TeacherError
               textAlign:
               TextAlign.center,
               style:
-              const TextStyle(
+              TextStyle(
                 fontSize: 11,
-                color: AppColors
-                    .textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
 

@@ -535,11 +535,11 @@ class _PayrollScreenState extends State<PayrollScreen> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Payroll',
                         style: TextStyle(
                           fontSize: 22,
@@ -550,7 +550,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                       Text(
                         'Manage salary records and staff payments for your school.',
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 13,
                         ),
                       ),
@@ -696,7 +696,7 @@ class _PayrollTile extends StatelessWidget {
                   notes,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ],
             ],
@@ -818,7 +818,7 @@ class _EmptyCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 56),
           child: Column(
             children: [
-              const Icon(Icons.payments_outlined, size: 48, color: AppColors.textMuted),
+              Icon(Icons.payments_outlined, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
               const SizedBox(height: 14),
               const Text(
                 'No payroll records yet',
@@ -830,7 +830,7 @@ class _EmptyCard extends StatelessWidget {
                     ? 'Create the first salary record for this school.'
                     : 'There are no payroll records available for this school.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               if (canManage) ...[
                 const SizedBox(height: 18),
