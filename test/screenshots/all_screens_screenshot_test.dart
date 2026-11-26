@@ -60,6 +60,7 @@ import 'package:school_management_system/features/splash/presentation/screens/sp
 import 'package:school_management_system/features/staff/presentation/screens/staff_dashboard_screen.dart';
 import 'package:school_management_system/features/staff/presentation/screens/staff_screen.dart';
 import 'package:school_management_system/features/student/presentation/screens/student_dashboard_screen.dart';
+import 'package:school_management_system/features/student/presentation/screens/student_detail_screen.dart';
 import 'package:school_management_system/features/subscription/presentation/screens/subscription_screen.dart';
 import 'package:school_management_system/features/super_admin/presentation/screens/schools_screen.dart';
 import 'package:school_management_system/features/super_admin/presentation/screens/super_admin_dashboard_screen.dart';
@@ -197,6 +198,19 @@ void main() {
   shot('classes', const ClassesScreen());
   shot('teachers', const TeacherScreen());
   shot('attendance', const AttendanceScreen());
+  shot('attendance_teacher', const AttendanceScreen(initialTab: 1));
+  shot(
+      'student_detail',
+      const StudentDetailScreen(student: {
+        'id': 1,
+        'school_id': 1,
+        'full_name': 'Ali Hassan',
+        'roll_number': '101',
+        'class_name': 'Grade 5',
+        'section_name': 'B',
+        'gender': 'Male',
+        'is_active': true,
+      }));
   shot('finance', const FinanceScreen());
   shot('communication', const CommunicationCenterScreen());
   // Communication Center, Team Chat tab (tap after load)

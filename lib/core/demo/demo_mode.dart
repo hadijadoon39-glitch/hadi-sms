@@ -110,6 +110,7 @@ class DemoStore {
       {'id': 5, 'school_id': 1, 'student_id': 5, 'status': 'absent', 'attendance_date': _today()},
       {'id': 6, 'school_id': 1, 'student_id': 6, 'status': 'present', 'attendance_date': _today()},
     ],
+    'staff_attendance': _seedStaffAttendance(),
     'fee_payments': [
       {'id': 1, 'school_id': 1, 'student_id': 1, 'amount': 15000, 'payment_date': _today(), 'status': 'paid'},
       {'id': 2, 'school_id': 1, 'student_id': 2, 'amount': 15000, 'payment_date': _today(), 'status': 'paid'},
@@ -207,6 +208,9 @@ class DemoStore {
       {'id': 2, 'school_id': 1, 'title': 'English Essay - My School', 'description': 'Write a 200-word essay about your school.', 'subject': 'English', 'assigned_class': 'Grade 8', 'assigned_section': 'A', 'assigned_date': _today(), 'start_date': _today(), 'due_date': _today(), 'status': 'active', 'work_type': 'assignment', 'audience': 'class', 'created_at': DateTime.now().toIso8601String()},
       {'id': 3, 'school_id': 1, 'title': 'Science Project - Water Cycle', 'description': 'Prepare a chart of the water cycle.', 'subject': 'Science', 'assigned_class': 'Grade 10', 'assigned_section': 'A', 'assigned_date': _today(), 'start_date': _today(), 'due_date': _today(), 'status': 'active', 'work_type': 'assignment', 'audience': 'class', 'created_at': DateTime.now().toIso8601String()},
     ],
+    'homework_completions': [
+      {'id': 1, 'school_id': 1, 'assignment_id': 1, 'student_id': 1, 'status': 'done'},
+    ],
     'subjects': [
       {'id': 1, 'school_id': 1, 'name': 'Urdu', 'code': 'URD'},
       {'id': 2, 'school_id': 1, 'name': 'English', 'code': 'ENG'},
@@ -216,9 +220,33 @@ class DemoStore {
     ],
   };
 
-  static String _today() {
-    final d = DateTime.now();
+  static String _today() => _day(0);
+
+  static String _day(int offset) {
+    final d = DateTime.now().add(Duration(days: offset));
     return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  }
+
+  static List<Map<String, dynamic>> _seedStaffAttendance() {
+    final plan = <String, List<String>>{
+      'demo-teacher-1': ['present', 'present', 'absent', 'present', 'present', 'present', 'present', 'present', 'present', 'present'],
+      'demo-teacher-2': ['present', 'absent', 'present', 'present', 'absent', 'present', 'present', 'present', 'present', 'present'],
+      'demo-teacher-3': ['present', 'present', 'present', 'present', 'present', 'present', 'present', 'present', 'present', 'present'],
+    };
+    final rows = <Map<String, dynamic>>[];
+    var id = 1;
+    plan.forEach((staffId, statuses) {
+      for (var i = 0; i < statuses.length; i++) {
+        rows.add({
+          'id': id++,
+          'school_id': 1,
+          'staff_id': staffId,
+          'status': statuses[i],
+          'attendance_date': _day(-i),
+        });
+      }
+    });
+    return rows;
   }
 
   static List<Map<String, dynamic>> rows(String table) =>
