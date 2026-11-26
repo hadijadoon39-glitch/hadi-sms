@@ -173,6 +173,14 @@ class AppDrawer extends ConsumerWidget {
                   _menuItem(
                     context,
                     currentRoute,
+                    'Class Result Entry',
+                    Icons.table_chart_rounded,
+                    '/class-result-entry',
+                  ),
+
+                  _menuItem(
+                    context,
+                    currentRoute,
                     'Fees & Challan',
                     Icons.receipt_long_rounded,
                     '/fee',

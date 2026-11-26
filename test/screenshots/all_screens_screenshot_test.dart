@@ -48,6 +48,7 @@ import 'package:school_management_system/features/parent/presentation/screens/pa
 import 'package:school_management_system/features/payroll/presentation/screens/payroll_screen.dart';
 import 'package:school_management_system/features/profile/presentation/screens/profile_screen.dart';
 import 'package:school_management_system/features/reports/presentation/screens/reports_screen.dart';
+import 'package:school_management_system/features/result/presentation/screens/class_result_entry_screen.dart';
 import 'package:school_management_system/features/result/presentation/screens/grader_screen.dart';
 import 'package:school_management_system/features/result/presentation/screens/result_card_screen.dart';
 import 'package:school_management_system/features/result/presentation/screens/result_screen.dart';
@@ -231,6 +232,32 @@ void main() {
   shot('results', const ResultsScreen());
   shot('grader', const GraderScreen());
   shot('result_card', const ResultCardScreen());
+  shot('class_result_entry', const ClassResultEntryScreen());
+  // Class Result Entry with exam + class selected (entry grid)
+  for (final dark in [false, true]) {
+    testWidgets('class_result_entry_grid ${dark ? 'dark' : 'light'}',
+        (tester) async {
+      DemoMode.enabled = true;
+      DemoMode.role = 'school_admin';
+      DemoMode.userName = 'Demo Admin';
+      await pumpScreen(tester, const ClassResultEntryScreen(), dark: dark);
+      await tester.tap(find.byType(DropdownButtonFormField<int>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('First Term 2026').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButtonFormField<int>).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Grade 5 B').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(seconds: 1));
+      });
+      await tester.pump();
+      await golden(tester,
+          dark ? 'class_result_entry_grid_dark' : 'class_result_entry_grid');
+    });
+  }
   // Result Card with exam + student selected (view), then Edit mode
   for (final dark in [false, true]) {
     Future<void> openCard(WidgetTester tester) async {

@@ -29,6 +29,103 @@ String fmtMarks(num v) {
 
 double _num(dynamic v) => (v as num?)?.toDouble() ?? 0.0;
 
+pw.Widget buildResultCardPdf(Map<String, dynamic> data) {
+  final rows = List<Map<String, dynamic>>.from(data['rows']);
+  final double percentage = _num(data['percentage']);
+  final session = data['session'].toString();
+  final teacherRemarks = data['teacherRemarks'].toString();
+  final principalRemarks = data['principalRemarks'].toString();
+
+  return pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      if (data['schoolName'].toString().isNotEmpty)
+        pw.Center(
+          child: pw.Text(
+            data['schoolName'].toString(),
+            style: pw.TextStyle(
+              fontSize: 18,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+        ),
+      pw.SizedBox(height: 6),
+      pw.Center(
+        child: pw.Text(
+          'RESULT CARD',
+          style: pw.TextStyle(
+            fontSize: 24,
+            fontWeight: pw.FontWeight.bold,
+          ),
+        ),
+      ),
+      pw.SizedBox(height: 10),
+      pw.Center(
+        child: pw.Text('${data['exam']['title'] ?? 'Examination'}'),
+      ),
+      if (session.isNotEmpty)
+        pw.Center(child: pw.Text('Session: $session')),
+      pw.SizedBox(height: 15),
+      pw.Text('Student: ${data['studentName']}'),
+      pw.Text('Roll No: ${data['rollNumber']}'),
+      pw.Text('Admission: ${data['admissionNumber']}'),
+      pw.Text('Class: ${data['className']} ${data['section']}'),
+      pw.Text('Position: ${data['position']}'),
+      pw.Text(
+        'Attendance: ${data['attendancePresent']} / ${data['attendanceTotal']} days',
+      ),
+      pw.SizedBox(height: 15),
+      pw.TableHelper.fromTextArray(
+        headers: ['Subject', 'Obtained', 'Total', 'Grade'],
+        data: rows
+            .map(
+              (r) => [
+                r['subject'].toString(),
+                fmtMarks(_num(r['obtained'])),
+                fmtMarks(_num(r['total'])),
+                r['grade'].toString(),
+              ],
+            )
+            .toList(),
+      ),
+      pw.SizedBox(height: 15),
+      pw.Text(
+        'Total: ${fmtMarks(_num(data['obtained']))} / ${fmtMarks(_num(data['total']))}',
+      ),
+      pw.Text('Percentage: ${percentage.toStringAsFixed(2)}%'),
+      pw.Text('Overall Grade: ${data['grade']}'),
+      if (teacherRemarks.isNotEmpty) ...[
+        pw.SizedBox(height: 10),
+        pw.Text('Teacher Remarks: $teacherRemarks'),
+      ],
+      if (principalRemarks.isNotEmpty) ...[
+        pw.SizedBox(height: 6),
+        pw.Text('Principal Remarks: $principalRemarks'),
+      ],
+      pw.SizedBox(height: 40),
+      pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Column(
+            children: [
+              pw.Container(width: 160, height: 1, color: PdfColors.black),
+              pw.SizedBox(height: 4),
+              pw.Text('Class Teacher'),
+            ],
+          ),
+          pw.Column(
+            children: [
+              pw.Container(width: 160, height: 1, color: PdfColors.black),
+              pw.SizedBox(height: 4),
+              pw.Text('Principal'),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
 final resultCardExamsProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
   if (DemoMode.enabled) return DemoStore.rows('exams');
@@ -1175,103 +1272,10 @@ class _ResultCardScreenState extends ConsumerState<ResultCardScreen> {
   Future<void> _print(Map<String, dynamic> data) async {
     final doc = pw.Document();
 
-    final rows = List<Map<String, dynamic>>.from(data['rows']);
-    final double percentage = _num(data['percentage']);
-    final session = data['session'].toString();
-    final teacherRemarks = data['teacherRemarks'].toString();
-    final principalRemarks = data['principalRemarks'].toString();
-
     doc.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
-        build: (_) => pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            if (data['schoolName'].toString().isNotEmpty)
-              pw.Center(
-                child: pw.Text(
-                  data['schoolName'].toString(),
-                  style: pw.TextStyle(
-                    fontSize: 18,
-                    fontWeight: pw.FontWeight.bold,
-                  ),
-                ),
-              ),
-            pw.SizedBox(height: 6),
-            pw.Center(
-              child: pw.Text(
-                'RESULT CARD',
-                style: pw.TextStyle(
-                  fontSize: 24,
-                  fontWeight: pw.FontWeight.bold,
-                ),
-              ),
-            ),
-            pw.SizedBox(height: 10),
-            pw.Center(
-              child: pw.Text('${data['exam']['title'] ?? 'Examination'}'),
-            ),
-            if (session.isNotEmpty)
-              pw.Center(child: pw.Text('Session: $session')),
-            pw.SizedBox(height: 15),
-            pw.Text('Student: ${data['studentName']}'),
-            pw.Text('Roll No: ${data['rollNumber']}'),
-            pw.Text('Admission: ${data['admissionNumber']}'),
-            pw.Text('Class: ${data['className']} ${data['section']}'),
-            pw.Text('Position: ${data['position']}'),
-            pw.Text(
-              'Attendance: ${data['attendancePresent']} / ${data['attendanceTotal']} days',
-            ),
-            pw.SizedBox(height: 15),
-            pw.TableHelper.fromTextArray(
-              headers: ['Subject', 'Obtained', 'Total', 'Grade'],
-              data: rows
-                  .map(
-                    (r) => [
-                      r['subject'].toString(),
-                      fmtMarks(_num(r['obtained'])),
-                      fmtMarks(_num(r['total'])),
-                      r['grade'].toString(),
-                    ],
-                  )
-                  .toList(),
-            ),
-            pw.SizedBox(height: 15),
-            pw.Text(
-              'Total: ${fmtMarks(_num(data['obtained']))} / ${fmtMarks(_num(data['total']))}',
-            ),
-            pw.Text('Percentage: ${percentage.toStringAsFixed(2)}%'),
-            pw.Text('Overall Grade: ${data['grade']}'),
-            if (teacherRemarks.isNotEmpty) ...[
-              pw.SizedBox(height: 10),
-              pw.Text('Teacher Remarks: $teacherRemarks'),
-            ],
-            if (principalRemarks.isNotEmpty) ...[
-              pw.SizedBox(height: 6),
-              pw.Text('Principal Remarks: $principalRemarks'),
-            ],
-            pw.SizedBox(height: 40),
-            pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              children: [
-                pw.Column(
-                  children: [
-                    pw.Container(width: 160, height: 1, color: PdfColors.black),
-                    pw.SizedBox(height: 4),
-                    pw.Text('Class Teacher'),
-                  ],
-                ),
-                pw.Column(
-                  children: [
-                    pw.Container(width: 160, height: 1, color: PdfColors.black),
-                    pw.SizedBox(height: 4),
-                    pw.Text('Principal'),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
+        build: (_) => buildResultCardPdf(data),
       ),
     );
 
