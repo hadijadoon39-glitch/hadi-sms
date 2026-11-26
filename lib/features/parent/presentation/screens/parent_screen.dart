@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/demo/demo_mode.dart';
 import '../../../../core/network/supabase_client.dart';
+import '../../../../core/widgets/main_wrapper.dart';
 
 class ParentData {
   final List<Map<String, dynamic>> parents;
@@ -283,16 +284,22 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(parentProvider);
-    return Scaffold(
+    return MainWrapper(
+      child: Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('Parents', style: TextStyle(fontWeight: FontWeight.w800)),
-        actions: [IconButton(onPressed: () => ref.invalidate(parentProvider),
-            tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded)), const SizedBox(width: 8)],
-      ),
       floatingActionButton: FloatingActionButton.extended(onPressed: _saving ? null : _addParent,
           icon: const Icon(Icons.person_add_alt_1_rounded), label: const Text('Add Parent')),
-      body: async.when(
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 12, 0),
+          child: Row(children: [
+            const Text('Parents', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+            const Spacer(),
+            IconButton(onPressed: () => ref.invalidate(parentProvider),
+                tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded)),
+          ]),
+        ),
+        Expanded(child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => _ErrorView(message: e.toString(), onRetry: () => ref.invalidate(parentProvider)),
         data: (data) {
@@ -337,6 +344,8 @@ class _ParentsScreenState extends ConsumerState<ParentsScreen> {
             ),
           );
         },
+        )),
+      ]),
       ),
     );
   }

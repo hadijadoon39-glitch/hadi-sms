@@ -189,6 +189,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           if (!_isStaff) TextButton.icon(onPressed: () => context.go('/staff-login'), icon: const Icon(Icons.badge_rounded, size: 17), label: const Text('Staff')),
                           if (_isTeacher || _isParent || _isStaff) TextButton.icon(onPressed: () => context.go('/login'), icon: const Icon(Icons.admin_panel_settings_outlined, size: 17), label: const Text('Admin')),
                         ])),
+                        if (!_isTeacher && !_isParent && !_isStaff) ...[
+                          const SizedBox(height: 12),
+                          Center(child: TextButton(onPressed: _loading ? null : () => context.push('/register-school'), child: const Text('New school? Register School'))),
+                        ],
                         const SizedBox(height: 12),
                         SizedBox(width: double.infinity, child: OutlinedButton.icon(onPressed: _loading ? null : _startDemo, icon: const Icon(Icons.play_circle_outline_rounded), label: const Text('Continue in Demo Mode'))),
                       ]),
