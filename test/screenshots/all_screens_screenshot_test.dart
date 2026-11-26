@@ -231,6 +231,46 @@ void main() {
   shot('results', const ResultsScreen());
   shot('grader', const GraderScreen());
   shot('result_card', const ResultCardScreen());
+  // Result Card with exam + student selected (view), then Edit mode
+  for (final dark in [false, true]) {
+    Future<void> openCard(WidgetTester tester) async {
+      DemoMode.enabled = true;
+      DemoMode.role = 'school_admin';
+      DemoMode.userName = 'Demo Admin';
+      await pumpScreen(tester, const ResultCardScreen(), dark: dark);
+      await tester.tap(find.byType(DropdownButtonFormField<int>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('First Term 2026').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ali Hassan').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(seconds: 1));
+      });
+      await tester.pump();
+    }
+
+    testWidgets('result_card_view ${dark ? 'dark' : 'light'}',
+        (tester) async {
+      await openCard(tester);
+      await golden(tester, dark ? 'result_card_view_dark' : 'result_card_view');
+    });
+    testWidgets('result_card_edit ${dark ? 'dark' : 'light'}',
+        (tester) async {
+      await openCard(tester);
+      await tester.ensureVisible(find.byIcon(Icons.edit));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.edit));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.drag(find.byType(ListView).first, const Offset(0, 1200));
+      await tester.pump();
+      await golden(tester, dark ? 'result_card_edit_dark' : 'result_card_edit');
+    });
+  }
   shot('settings_hub', const SettingsHubScreen());
   shot('settings', const SettingsScreen());
   shot('system_settings', const SystemSettingsScreen());
