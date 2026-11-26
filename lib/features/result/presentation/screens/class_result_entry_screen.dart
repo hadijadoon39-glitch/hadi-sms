@@ -8,6 +8,7 @@ import 'package:printing/printing.dart';
 import '../../../../core/demo/demo_mode.dart';
 import '../../../../core/network/supabase_client.dart';
 import '../../../../core/widgets/main_wrapper.dart';
+import '../../default_subjects.dart';
 import 'result_card_screen.dart';
 
 double _n(dynamic v) => (v as num?)?.toDouble() ?? 0.0;
@@ -77,17 +78,8 @@ final classEntryDataProvider = FutureProvider.autoDispose
       )
       .toList();
 
-  var examSubjects = DemoMode.enabled
-      ? DemoStore.rows('exam_subjects')
-          .where((x) => x['exam_id']?.toString() == examId.toString())
-          .toList()
-      : List<Map<String, dynamic>>.from(
-          await c
-              .from('exam_subjects')
-              .select('*')
-              .eq('school_id', sid!)
-              .eq('exam_id', examId),
-        );
+  var examSubjects =
+      await ensureExamSubjects(examId: examId, schoolId: sid);
 
   // Prefer subjects assigned to this class when class_id is used.
   final forClass = examSubjects
@@ -127,11 +119,18 @@ final classEntryDataProvider = FutureProvider.autoDispose
     };
   }).toList();
 
+  final orderedSubjects = subjects.asMap().entries.toList()
+    ..sort((a, b) {
+      final o = defaultSubjectOrder(a.value['name'].toString())
+          .compareTo(defaultSubjectOrder(b.value['name'].toString()));
+      return o != 0 ? o : a.key.compareTo(b.key);
+    });
+
   return {
     'schoolId': sid,
     'classRow': classRow,
     'students': students,
-    'subjects': subjects,
+    'subjects': orderedSubjects.map((e) => e.value).toList(),
     'results': results,
   };
 });

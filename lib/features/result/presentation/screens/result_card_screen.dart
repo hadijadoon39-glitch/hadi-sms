@@ -12,6 +12,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/demo/demo_mode.dart';
 import '../../../../core/network/supabase_client.dart';
 import '../../../../core/widgets/main_wrapper.dart';
+import '../../default_subjects.dart';
 
 String gradeFor(double p) {
   if (p >= 90) return 'A+';
@@ -272,7 +273,7 @@ final resultCardDataProvider = FutureProvider.autoDispose
       .toList()
     ..sort((a, b) => b.compareTo(a));
 
-  final rows = mine.map((r) {
+  var rows = mine.map((r) {
     final es = examSubjects.firstWhere(
       (x) => x['id']?.toString() == r['exam_subject_id']?.toString(),
       orElse: () => <String, dynamic>{},
@@ -300,6 +301,50 @@ final resultCardDataProvider = FutureProvider.autoDispose
       'remarks': r['remarks'] ?? '',
     };
   }).toList();
+
+  // Fresh card with no results yet: show the exam's subjects, or the five
+  // compulsory defaults when the exam has no subjects either.
+  if (rows.isEmpty) {
+    rows = examSubjects.isNotEmpty
+        ? examSubjects.map((es) {
+            final sj = subjectRows.firstWhere(
+              (x) => x['id']?.toString() == es['subject_id']?.toString(),
+              orElse: () => <String, dynamic>{},
+            );
+            final tm = _num(es['total_marks']);
+            return <String, dynamic>{
+              'resultId': null,
+              'examSubjectId': es['id']?.toString(),
+              'subjectId': es['subject_id']?.toString(),
+              'subject':
+                  (sj['name'] ?? sj['subject_name'] ?? 'Subject').toString(),
+              'obtained': 0.0,
+              'total': tm > 0 ? tm : defaultTotalMarks,
+              'grade': '—',
+              'remarks': '',
+            };
+          }).toList()
+        : defaultSubjectNames
+            .map((name) => <String, dynamic>{
+                  'resultId': null,
+                  'examSubjectId': null,
+                  'subjectId': null,
+                  'subject': name,
+                  'obtained': 0.0,
+                  'total': defaultTotalMarks,
+                  'grade': '—',
+                  'remarks': '',
+                })
+            .toList();
+  }
+
+  final orderedRows = rows.asMap().entries.toList()
+    ..sort((a, b) {
+      final o = defaultSubjectOrder(a.value['subject'].toString())
+          .compareTo(defaultSubjectOrder(b.value['subject'].toString()));
+      return o != 0 ? o : a.key.compareTo(b.key);
+    });
+  rows = orderedRows.map((e) => e.value).toList();
 
   final double total =
       rows.fold<double>(0.0, (a, r) => a + _num(r['total']));

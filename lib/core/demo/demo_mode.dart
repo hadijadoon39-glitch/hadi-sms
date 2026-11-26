@@ -208,11 +208,11 @@ class DemoStore {
       {'id': 3, 'school_id': 1, 'title': 'Science Project - Water Cycle', 'description': 'Prepare a chart of the water cycle.', 'subject': 'Science', 'assigned_class': 'Grade 10', 'assigned_section': 'A', 'assigned_date': _today(), 'start_date': _today(), 'due_date': _today(), 'status': 'active', 'work_type': 'assignment', 'audience': 'class', 'created_at': DateTime.now().toIso8601String()},
     ],
     'subjects': [
-      {'id': 1, 'school_id': 1, 'name': 'Mathematics', 'code': 'MATH'},
+      {'id': 1, 'school_id': 1, 'name': 'Urdu', 'code': 'URD'},
       {'id': 2, 'school_id': 1, 'name': 'English', 'code': 'ENG'},
-      {'id': 3, 'school_id': 1, 'name': 'Urdu', 'code': 'URD'},
+      {'id': 3, 'school_id': 1, 'name': 'Math', 'code': 'MATH'},
       {'id': 4, 'school_id': 1, 'name': 'Science', 'code': 'SCI'},
-      {'id': 5, 'school_id': 1, 'name': 'Islamiyat', 'code': 'ISL'},
+      {'id': 5, 'school_id': 1, 'name': 'Social Studies', 'code': 'SST'},
     ],
   };
 
