@@ -36,7 +36,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       setState(() {
         loading = false;
         success = true;
-        message = 'اگر یہ email رجسٹرڈ ہے تو password reset link بھیج دی گئی ہے۔ Inbox اور Spam/Junk دونوں چیک کریں۔';
+        message = 'If this email is registered, a password reset link has been sent. Please check your Inbox and Spam/Junk folder.';
       });
     } on AuthException catch (e) {
       if (!mounted) return;
@@ -50,7 +50,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       setState(() {
         loading = false;
         success = false;
-        message = 'Reset email بھیجنے میں مسئلہ آیا۔ دوبارہ کوشش کریں۔';
+        message = 'There was a problem sending the reset email. Please try again.';
       });
     }
   }
