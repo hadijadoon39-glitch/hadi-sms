@@ -255,6 +255,9 @@ class _ClassesScreenState extends State<ClassesScreen> {
       await _client.from('classes').insert({
         'school_id': schoolId,
         'name': cleanClass,
+        // class_name is NOT NULL in the DB (023 trigger also fills it,
+        // but send it explicitly so the row is correct even without it).
+        'class_name': cleanClass,
         'section_name':
         cleanSection.isEmpty
             ? null
@@ -427,6 +430,8 @@ class _ClassesScreenState extends State<ClassesScreen> {
                         .from('classes')
                         .update({
                       'name': name,
+                      // Keep class_name in sync with the rename.
+                      'class_name': name,
                       'section_name':
                       section.isEmpty
                           ? null
