@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/demo/demo_mode.dart';
 import '../../core/network/supabase_client.dart';
+import '../../core/offline/connectivity_service.dart';
+import '../../core/offline/offline_store.dart';
+import '../../core/offline/sync_service.dart';
 import '../../core/widgets/main_wrapper.dart';
 
 enum RecordFieldType { text, multiline, number, money, date, select }
@@ -105,20 +108,31 @@ class RecordModuleController
     return schoolId;
   }
 
+  String _cacheKey(int schoolId) => 'record:${_config.table}:$schoolId';
+
   Future<List<RecordRow>> _fetch() async {
     if (DemoMode.enabled) return DemoStore.rows(_config.table);
 
     final schoolId = await _requireSchoolId();
 
-    final data = await SupabaseConfig.client
-        .from(_config.table)
-        .select()
-        .eq('school_id', schoolId)
-        .order(_config.orderColumn, ascending: _config.orderAscending);
+    try {
+      final data = await SupabaseConfig.client
+          .from(_config.table)
+          .select()
+          .eq('school_id', schoolId)
+          .order(_config.orderColumn, ascending: _config.orderAscending);
 
-    return (data as List)
-        .map((item) => Map<String, dynamic>.from(item as Map))
-        .toList();
+      final rows = (data as List)
+          .map((item) => Map<String, dynamic>.from(item as Map))
+          .toList();
+      await OfflineStore.saveRows(_cacheKey(schoolId), rows);
+      return rows;
+    } catch (e) {
+      // Offline or unreachable: serve the last cached copy if we have one.
+      final cached = OfflineStore.readRows(_cacheKey(schoolId));
+      if (cached != null) return cached;
+      rethrow;
+    }
   }
 
   Future<void> refresh() async {
@@ -140,17 +154,46 @@ class RecordModuleController
     final schoolId = await _requireSchoolId();
     final payload = <String, dynamic>{...values, 'school_id': schoolId};
 
-    if (id == null) {
-      await SupabaseConfig.client.from(_config.table).insert(payload);
-    } else {
-      await SupabaseConfig.client
-          .from(_config.table)
-          .update(values)
-          .eq('id', id)
-          .eq('school_id', schoolId);
+    if (await ConnectivityService.isOnline()) {
+      try {
+        if (id == null) {
+          await SupabaseConfig.client.from(_config.table).insert(payload);
+        } else {
+          await SupabaseConfig.client
+              .from(_config.table)
+              .update(values)
+              .eq('id', id)
+              .eq('school_id', schoolId);
+        }
+        await refresh();
+        return;
+      } catch (e) {
+        // Server-side errors must surface; only queue network failures.
+        if (!SyncService.isNetworkError(e)) rethrow;
+      }
     }
 
-    await refresh();
+    // Offline: queue the write and show it locally right away.
+    if (id == null) {
+      await OfflineStore.enqueue(OfflineStore.insertOp(_config.table, payload));
+      final tempId = 'offline-${DateTime.now().millisecondsSinceEpoch}';
+      _applyLocal((rows) => [{...payload, 'id': tempId}, ...rows]);
+    } else {
+      await OfflineStore.enqueue(OfflineStore.updateOp(
+        _config.table,
+        values,
+        {'id': id, 'school_id': schoolId},
+      ));
+      _applyLocal((rows) => [
+            for (final row in rows)
+              if (row['id'].toString() == id) {...row, ...values} else row,
+          ]);
+    }
+  }
+
+  void _applyLocal(List<RecordRow> Function(List<RecordRow>) change) {
+    final current = state.valueOrNull ?? const <RecordRow>[];
+    state = AsyncValue.data(change(List<RecordRow>.from(current)));
   }
 
   Future<void> delete(String id) async {
@@ -162,13 +205,26 @@ class RecordModuleController
 
     final schoolId = await _requireSchoolId();
 
-    await SupabaseConfig.client
-        .from(_config.table)
-        .delete()
-        .eq('id', id)
-        .eq('school_id', schoolId);
+    if (await ConnectivityService.isOnline()) {
+      try {
+        await SupabaseConfig.client
+            .from(_config.table)
+            .delete()
+            .eq('id', id)
+            .eq('school_id', schoolId);
+        await refresh();
+        return;
+      } catch (e) {
+        if (!SyncService.isNetworkError(e)) rethrow;
+      }
+    }
 
-    await refresh();
+    await OfflineStore.enqueue(OfflineStore.deleteOp(
+      _config.table,
+      {'id': id, 'school_id': schoolId},
+    ));
+    _applyLocal(
+        (rows) => rows.where((row) => row['id'].toString() != id).toList());
   }
 }
 

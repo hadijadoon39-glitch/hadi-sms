@@ -1,5 +1,10 @@
 -- Phase 1: homework/assignment date ranges, targeted students, parent links,
 -- and parent-specific work notifications.
+-- NOTE (2026-11-24 fix): parent_email is added here because this file uses it
+-- (014 added it later, too late). Inserts into parent_student_links also set
+-- parent_profile_id, required NOT NULL by the table created in 000.
+
+alter table public.students add column if not exists parent_email text;
 
 alter table public.assignments
   add column if not exists work_type text not null default 'assignment',
@@ -90,8 +95,8 @@ create index if not exists idx_parent_student_links_school
 alter table public.parent_student_links enable row level security;
 
 -- Backfill parent/student links from the existing parent_email convention.
-insert into public.parent_student_links (school_id, parent_id, student_id)
-select s.school_id, p.id, s.id
+insert into public.parent_student_links (school_id, parent_profile_id, parent_id, student_id)
+select s.school_id, p.id, p.id, s.id
 from public.students s
 join public.profiles p
   on p.school_id = s.school_id
@@ -339,8 +344,8 @@ begin
   limit 1;
 
   if v_parent_id is not null then
-    insert into public.parent_student_links (school_id, parent_id, student_id)
-    values (new.school_id, v_parent_id, new.id)
+    insert into public.parent_student_links (school_id, parent_profile_id, parent_id, student_id)
+    values (new.school_id, v_parent_id, v_parent_id, new.id)
     on conflict (parent_id, student_id) do nothing;
   end if;
 
@@ -366,8 +371,8 @@ begin
      and coalesce(new.is_active,true)
      and new.school_id is not null
      and nullif(trim(coalesce(new.email,'')), '') is not null then
-    insert into public.parent_student_links (school_id, parent_id, student_id)
-    select s.school_id, new.id, s.id
+    insert into public.parent_student_links (school_id, parent_profile_id, parent_id, student_id)
+    select s.school_id, new.id, new.id, s.id
     from public.students s
     where s.school_id = new.school_id
       and lower(trim(coalesce(s.parent_email,''))) = lower(trim(new.email))

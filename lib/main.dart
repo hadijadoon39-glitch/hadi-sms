@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/demo/demo_mode.dart';
 import 'core/network/supabase_client.dart';
+import 'core/offline/offline_store.dart';
+import 'core/offline/sync_service.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
@@ -18,6 +20,13 @@ Future<void> main() async {
   }
 
   await DemoMode.load();
+
+  try {
+    await OfflineStore.init();
+    SyncService.start();
+  } catch (e) {
+    debugPrint('Offline store init failed: $e');
+  }
 
   runApp(
     ProviderScope(

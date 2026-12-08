@@ -21,3 +21,6 @@ android/key.properties
 
 # Misc
 *.log
+backups/
+hadi-sms-all-screenshots.zip
+test/screenshots/failures/

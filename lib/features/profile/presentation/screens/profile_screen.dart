@@ -129,9 +129,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       final picked = await _picker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 85,
-        maxWidth: 1200,
-        maxHeight: 1200,
+        imageQuality: 70,
+        maxWidth: 800,
+        maxHeight: 800,
       );
 
       if (picked == null) return;
@@ -178,6 +178,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         'logo_url': publicUrl,
       })
           .eq('id', _schoolId!);
+
+      // Delete the old logo file so storage does not fill with orphans
+      final oldLogoUrl = _schoolLogoUrl ?? '';
+      if (oldLogoUrl.isNotEmpty && oldLogoUrl != publicUrl) {
+        try {
+          const marker = '/school-assets/';
+          final index = oldLogoUrl.indexOf(marker);
+          if (index != -1) {
+            final oldPath = oldLogoUrl.substring(index + marker.length);
+            await _client.storage.from('school-assets').remove([oldPath]);
+          }
+        } catch (_) {
+          // Old file cleanup is best-effort; never block the logo update
+        }
+      }
 
       if (!mounted) return;
 

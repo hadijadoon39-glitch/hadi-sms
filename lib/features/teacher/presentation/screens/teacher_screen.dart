@@ -1340,7 +1340,8 @@ class _TeacherScreenState
         source:
         ImageSource.gallery,
         imageQuality: 70,
-        maxWidth: 1000,
+        maxWidth: 800,
+        maxHeight: 800,
       );
 
       if (image == null) {
@@ -1405,6 +1406,26 @@ class _TeacherScreenState
         'school_id',
         schoolId,
       );
+
+      // Delete the old photo file so storage does not fill with orphans
+      final oldAvatarUrl =
+      teacher['avatar_url']?.toString() ?? '';
+      if (oldAvatarUrl.isNotEmpty && oldAvatarUrl != url) {
+        try {
+          const marker = '/teacher-avatars/';
+          final index = oldAvatarUrl.indexOf(marker);
+          if (index != -1) {
+            final oldPath =
+            oldAvatarUrl.substring(index + marker.length);
+            await SupabaseConfig
+                .client.storage
+                .from('teacher-avatars')
+                .remove([oldPath]);
+          }
+        } catch (_) {
+          // Old file cleanup is best-effort; never block the photo update
+        }
+      }
 
       ref.invalidate(
         teacherProvider,

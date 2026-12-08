@@ -8,6 +8,7 @@ import 'app_drawer.dart';
 import '../constants/app_colors.dart';
 import '../demo/demo_mode.dart';
 import '../network/supabase_client.dart';
+import '../offline/offline_banner.dart';
 
 class SchoolBranding {
   final String name;
@@ -132,7 +133,14 @@ class MainWrapper extends ConsumerWidget {
           ),
         ],
       ),
-      body: SafeArea(top: false, bottom: false, child: ColoredBox(color: Theme.of(context).scaffoldBackgroundColor, child: child)),
+      body: Column(
+        children: [
+          const OfflineBanner(),
+          Expanded(
+            child: SafeArea(top: false, bottom: false, child: ColoredBox(color: Theme.of(context).scaffoldBackgroundColor, child: child)),
+          ),
+        ],
+      ),
     );
   }
 }

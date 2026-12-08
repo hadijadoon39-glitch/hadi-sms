@@ -70,9 +70,9 @@ class RegistrationNotifier extends StateNotifier<RegistrationState> {
     try {
       final image = await _picker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 85,
-        maxWidth: 1200,
-        maxHeight: 1200,
+        imageQuality: 70,
+        maxWidth: 800,
+        maxHeight: 800,
       );
 
       if (image == null) {

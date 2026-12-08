@@ -1,7 +1,7 @@
 name: school_management_system
 description: "HADI SMS - Enterprise School Management System"
 publish_to: "none"
-version: 2.1.8+11
+version: 2.1.11+14
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -28,6 +28,7 @@ dependencies:
   excel: ^4.0.6
   path_provider: ^2.1.5
   share_plus: ^11.0.0
+  connectivity_plus: ^6.1.5
 
 dev_dependencies:
   flutter_test:

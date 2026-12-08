@@ -4,6 +4,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/demo/demo_mode.dart';
 import '../../../../core/network/supabase_client.dart';
+import '../../../../core/offline/connectivity_service.dart';
+import '../../../../core/offline/offline_store.dart';
+import '../../../../core/offline/sync_service.dart';
 import '../../../../core/widgets/main_wrapper.dart';
 import '../../../student/presentation/screens/student_detail_screen.dart';
 
@@ -131,34 +134,50 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       } else {
         final user = _client.auth.currentUser;
         if (user == null) throw Exception('Please login again.');
-        final profile = await _client
-            .from('profiles')
-            .select('id, full_name, role, school_id, assigned_class, assigned_section')
-            .eq('id', user.id)
-            .maybeSingle();
-        if (profile == null) throw Exception('Profile not found.');
-        _myProfile = Map<String, dynamic>.from(profile);
-        _role = profile['role']?.toString().trim().toLowerCase() ?? '';
-        final sid = profile['school_id'];
-        _schoolId = sid is int ? sid : int.tryParse(sid?.toString() ?? '');
-        if (_schoolId == null) {
-          throw Exception('Your account is not linked to a school.');
+        try {
+          final profile = await _client
+              .from('profiles')
+              .select('id, full_name, role, school_id, assigned_class, assigned_section')
+              .eq('id', user.id)
+              .maybeSingle();
+          if (profile == null) throw Exception('Profile not found.');
+          _myProfile = Map<String, dynamic>.from(profile);
+          _role = profile['role']?.toString().trim().toLowerCase() ?? '';
+          final sid = profile['school_id'];
+          _schoolId = sid is int ? sid : int.tryParse(sid?.toString() ?? '');
+          if (_schoolId == null) {
+            throw Exception('Your account is not linked to a school.');
+          }
+          final classRows = await _client
+              .from('classes')
+              .select('id, school_id, name, section_name')
+              .eq('school_id', _schoolId!)
+              .order('name')
+              .order('section_name');
+          _classes = List<Map<String, dynamic>>.from(classRows);
+          final teacherRows = await _client
+              .from('profiles')
+              .select('id, full_name, assigned_class, assigned_section')
+              .eq('school_id', _schoolId!)
+              .eq('role', 'teacher')
+              .eq('is_active', true)
+              .order('full_name');
+          _teachers = List<Map<String, dynamic>>.from(teacherRows);
+          await OfflineStore.saveMap('att:profile:${user.id}', _myProfile!);
+          await OfflineStore.saveRows('att:classes:$_schoolId', _classes);
+          await OfflineStore.saveRows('att:teachers:$_schoolId', _teachers);
+        } catch (e) {
+          // Offline: fall back to the last cached profile/classes/teachers.
+          final cachedProfile = OfflineStore.readMap('att:profile:${user.id}');
+          if (cachedProfile == null) rethrow;
+          _myProfile = cachedProfile;
+          _role = cachedProfile['role']?.toString().trim().toLowerCase() ?? '';
+          final sid = cachedProfile['school_id'];
+          _schoolId = sid is int ? sid : int.tryParse(sid?.toString() ?? '');
+          if (_schoolId == null) rethrow;
+          _classes = OfflineStore.readRows('att:classes:$_schoolId') ?? [];
+          _teachers = OfflineStore.readRows('att:teachers:$_schoolId') ?? [];
         }
-        final classRows = await _client
-            .from('classes')
-            .select('id, school_id, name, section_name')
-            .eq('school_id', _schoolId!)
-            .order('name')
-            .order('section_name');
-        _classes = List<Map<String, dynamic>>.from(classRows);
-        final teacherRows = await _client
-            .from('profiles')
-            .select('id, full_name, assigned_class, assigned_section')
-            .eq('school_id', _schoolId!)
-            .eq('role', 'teacher')
-            .eq('is_active', true)
-            .order('full_name');
-        _teachers = List<Map<String, dynamic>>.from(teacherRows);
       }
 
       _applyRoleRestrictions();
@@ -271,30 +290,62 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           }
         }
       } else {
-        // For parents, RLS returns only their own children.
-        var query = _client
-            .from('students')
-            .select('id, admission_number, roll_number, full_name, class_name, section_name')
-            .eq('school_id', _schoolId!)
-            .eq('is_active', true);
-        if (!_isParent) query = query.ilike('class_name', className);
-        final rows = _isParent
-            ? await query
-            : section.isEmpty
-                ? await query.isFilter('section_name', null)
-                : await query.ilike('section_name', section);
-        students = List<Map<String, dynamic>>.from(rows);
-        final ids = students.map((s) => s['id'].toString()).toList();
-        if (ids.isNotEmpty) {
-          final att = await _client
-              .from('attendance')
-              .select('student_id, status')
+        final studentsKey =
+            'att:students:$_schoolId:${_isParent ? 'parent' : _classKey(className, section)}';
+        final statusesKey = 'att:statuses:$_schoolId:${_dateKey(_date)}';
+        try {
+          // For parents, RLS returns only their own children.
+          var query = _client
+              .from('students')
+              .select('id, admission_number, roll_number, full_name, class_name, section_name')
               .eq('school_id', _schoolId!)
-              .eq('attendance_date', _dateKey(_date))
-              .inFilter('student_id', ids);
-          for (final row in att as List) {
+              .eq('is_active', true);
+          if (!_isParent) query = query.ilike('class_name', className);
+          final rows = _isParent
+              ? await query
+              : section.isEmpty
+                  ? await query.isFilter('section_name', null)
+                  : await query.ilike('section_name', section);
+          students = List<Map<String, dynamic>>.from(rows);
+          await OfflineStore.saveRows(studentsKey, students);
+          final ids = students.map((s) => s['id'].toString()).toList();
+          if (ids.isNotEmpty) {
+            final att = await _client
+                .from('attendance')
+                .select('student_id, status')
+                .eq('school_id', _schoolId!)
+                .eq('attendance_date', _dateKey(_date))
+                .inFilter('student_id', ids);
+            final attRows = <Map<String, dynamic>>[];
+            for (final row in att as List) {
+              final st = row['status']?.toString().toLowerCase() ?? '';
+              if (st.isNotEmpty) {
+                statuses[row['student_id'].toString()] = st;
+                attRows.add({'student_id': row['student_id'], 'status': st});
+              }
+            }
+            await OfflineStore.saveRows(statusesKey, attRows);
+          }
+        } catch (e) {
+          // Offline: serve the last cached students and statuses.
+          final cachedStudents = OfflineStore.readRows(studentsKey);
+          if (cachedStudents == null) rethrow;
+          students = cachedStudents;
+          for (final row in OfflineStore.readRows(statusesKey) ?? const []) {
             final st = row['status']?.toString().toLowerCase() ?? '';
             if (st.isNotEmpty) statuses[row['student_id'].toString()] = st;
+          }
+        }
+      }
+      // Include attendance saved offline but not yet synced.
+      for (final op in OfflineStore.pendingForTable('attendance')) {
+        final payload = op['payload'];
+        if (payload is List) {
+          for (final row in payload) {
+            if (row is Map && row['attendance_date'] == _dateKey(_date)) {
+              final st = row['status']?.toString().toLowerCase() ?? '';
+              if (st.isNotEmpty) statuses[row['student_id'].toString()] = st;
+            }
           }
         }
       }
@@ -439,6 +490,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           }
         }
       } else {
+        final marksKey =
+            'att:staff:$_schoolId:$teacherId:${_month.year}-${_month.month.toString().padLeft(2, '0')}';
         try {
           final rows = await _client
               .from('staff_attendance')
@@ -447,13 +500,36 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               .eq('staff_id', teacher['id'])
               .gte('attendance_date', _dateKey(start))
               .lt('attendance_date', _dateKey(end));
+          final markRows = <Map<String, dynamic>>[];
           for (final row in rows as List) {
+            final st = row['status']?.toString().toLowerCase() ?? '';
+            marks[row['attendance_date'].toString()] = st;
+            markRows.add({
+              'attendance_date': row['attendance_date'],
+              'status': st,
+            });
+          }
+          await OfflineStore.saveRows(marksKey, markRows);
+        } catch (e) {
+          // Table may not exist until migration 016 is applied; offline
+          // reads fall back to the cached marks.
+          debugPrint('staff_attendance read: $e');
+          for (final row in OfflineStore.readRows(marksKey) ?? const []) {
             marks[row['attendance_date'].toString()] =
                 row['status']?.toString().toLowerCase() ?? '';
           }
-        } catch (e) {
-          // Table may not exist until migration 016 is applied.
-          debugPrint('staff_attendance read: $e');
+        }
+        // Include teacher attendance saved offline but not yet synced.
+        for (final op in OfflineStore.pendingForTable('staff_attendance')) {
+          final payload = op['payload'];
+          if (payload is Map &&
+              payload['staff_id'].toString() == teacherId) {
+            final d = payload['attendance_date']?.toString() ?? '';
+            if (d.compareTo(_dateKey(start)) >= 0 &&
+                d.compareTo(_dateKey(end)) < 0) {
+              marks[d] = payload['status']?.toString().toLowerCase() ?? '';
+            }
+          }
         }
         try {
           final rows = await _client
@@ -534,9 +610,33 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               'updated_at': DateTime.now().toUtc().toIso8601String(),
             }
         ];
-        await _client
-            .from('attendance')
-            .upsert(rows, onConflict: 'student_id,attendance_date');
+        var queuedOffline = false;
+        if (await ConnectivityService.isOnline()) {
+          try {
+            await _client
+                .from('attendance')
+                .upsert(rows, onConflict: 'student_id,attendance_date');
+          } catch (e) {
+            if (!SyncService.isNetworkError(e)) rethrow;
+            queuedOffline = true;
+          }
+        } else {
+          queuedOffline = true;
+        }
+        if (queuedOffline) {
+          await OfflineStore.enqueue(OfflineStore.upsertOp(
+              'attendance', rows, 'student_id,attendance_date'));
+          if (!mounted) return;
+          setState(() => _locked = true);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                  'Attendance saved offline — will sync when connection returns.'),
+              backgroundColor: AppColors.warning,
+            ),
+          );
+          return;
+        }
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -593,14 +693,41 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       } else {
         final userId = _client.auth.currentUser?.id;
         if (userId == null) throw Exception('No authenticated user found.');
-        await _client.from('staff_attendance').upsert({
+        final row = {
           'school_id': _schoolId,
           'staff_id': teacher['id'],
           'attendance_date': _dateKey(_selectedDay),
           'status': status,
           'marked_by': userId,
           'updated_at': DateTime.now().toUtc().toIso8601String(),
-        }, onConflict: 'staff_id,attendance_date');
+        };
+        var queuedOffline = false;
+        if (await ConnectivityService.isOnline()) {
+          try {
+            await _client
+                .from('staff_attendance')
+                .upsert(row, onConflict: 'staff_id,attendance_date');
+          } catch (e) {
+            if (!SyncService.isNetworkError(e)) rethrow;
+            queuedOffline = true;
+          }
+        } else {
+          queuedOffline = true;
+        }
+        if (queuedOffline) {
+          await OfflineStore.enqueue(OfflineStore.upsertOp(
+              'staff_attendance', row, 'staff_id,attendance_date'));
+          if (!mounted) return;
+          setState(() => _marks[_dateKey(_selectedDay)] = status);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                  'Teacher attendance saved offline — will sync when connection returns.'),
+              backgroundColor: AppColors.warning,
+            ),
+          );
+          return;
+        }
       }
       if (!mounted) return;
       setState(() => _marks[_dateKey(_selectedDay)] = status);

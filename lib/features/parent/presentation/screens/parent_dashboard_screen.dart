@@ -16,6 +16,13 @@ class ParentDashboardData {
   final int assignmentCount;
   final double pendingFees;
   final List<Map<String, dynamic>> recentResults;
+  // Per child: 'yyyy-MM-dd' -> status (present/absent/late/leave).
+  final Map<String, Map<String, String>> attendanceByStudent;
+  // Per child: student_fees rows (amount, paid_amount, due_date, fee_month,
+  // status, challan_number, receipt_number).
+  final Map<String, List<Map<String, dynamic>>> feesByStudent;
+  // Per child: fee_payments rows (amount, payment_date, method, receipt).
+  final Map<String, List<Map<String, dynamic>>> paymentsByStudent;
 
   const ParentDashboardData({
     required this.children,
@@ -27,6 +34,9 @@ class ParentDashboardData {
     required this.assignmentCount,
     required this.pendingFees,
     required this.recentResults,
+    required this.attendanceByStudent,
+    required this.feesByStudent,
+    required this.paymentsByStudent,
   });
 }
 
@@ -35,6 +45,26 @@ final parentDashboardProvider =
   if (DemoMode.enabled) {
     final children = DemoStore.rows('students').take(2).toList();
     final work = DemoStore.rows('assignments');
+    final attendanceByStudent = <String, Map<String, String>>{};
+    for (final row in DemoStore.rows('attendance')) {
+      final key = row['student_id']?.toString();
+      final date = DateTime.tryParse(row['attendance_date']?.toString() ?? '');
+      if (key == null || date == null) continue;
+      attendanceByStudent.putIfAbsent(key, () => {})[_ymd(date)] =
+          row['status']?.toString().toLowerCase() ?? '';
+    }
+    final feesByStudent = <String, List<Map<String, dynamic>>>{};
+    for (final row in DemoStore.rows('student_fees')) {
+      feesByStudent
+          .putIfAbsent(row['student_id']?.toString() ?? '', () => [])
+          .add(row);
+    }
+    final paymentsByStudent = <String, List<Map<String, dynamic>>>{};
+    for (final row in DemoStore.rows('fee_payments')) {
+      paymentsByStudent
+          .putIfAbsent(row['student_id']?.toString() ?? '', () => [])
+          .add(row);
+    }
     return ParentDashboardData(
       children: children,
       workByStudent: {for (final c in children) (c['id']?.toString() ?? ''): work},
@@ -45,6 +75,9 @@ final parentDashboardProvider =
       assignmentCount: work.where((w) => w['work_type'] == 'assignment').length,
       pendingFees: 40000,
       recentResults: DemoStore.rows('exam_results'),
+      attendanceByStudent: attendanceByStudent,
+      feesByStudent: feesByStudent,
+      paymentsByStudent: paymentsByStudent,
     );
   }
 
@@ -105,11 +138,14 @@ final parentDashboardProvider =
   final workByStudent = <String, List<Map<String, dynamic>>>{
     for (final id in childIds) id: <Map<String, dynamic>>[],
   };
+  final attendanceByStudent = <String, Map<String, String>>{};
+  final feesByStudent = <String, List<Map<String, dynamic>>>{};
+  final paymentsByStudent = <String, List<Map<String, dynamic>>>{};
 
   if (childIds.isNotEmpty) {
     final attendance = await client
         .from('attendance')
-        .select('student_id, status')
+        .select('student_id, status, attendance_date')
         .eq('school_id', schoolId)
         .inFilter('student_id', childIds);
 
@@ -117,6 +153,12 @@ final parentDashboardProvider =
       final status = row['status']?.toString().toLowerCase();
       if (status == 'present') present++;
       if (status == 'absent') absent++;
+      final date = DateTime.tryParse(row['attendance_date']?.toString() ?? '');
+      if (date != null) {
+        attendanceByStudent
+            .putIfAbsent(row['student_id']?.toString() ?? '', () => {})[_ymd(date)] =
+            status ?? '';
+      }
     }
 
     final workResponse = await client
@@ -200,11 +242,17 @@ final parentDashboardProvider =
 
     final fees = await client
         .from('student_fees')
-        .select('amount, status')
+        .select(
+          'student_id, fee_category_id, amount, paid_amount, due_date, '
+          'fee_month, status, challan_number, receipt_number',
+        )
         .eq('school_id', schoolId)
-        .inFilter('student_id', childIds);
+        .inFilter('student_id', childIds)
+        .order('due_date', ascending: false);
 
     for (final row in fees) {
+      final map = Map<String, dynamic>.from(row);
+      feesByStudent.putIfAbsent(map['student_id']?.toString() ?? '', () => []).add(map);
       final status = row['status']?.toString().toLowerCase();
       if (status != 'paid' && status != 'cancelled') {
         final amount = row['amount'];
@@ -214,6 +262,24 @@ final parentDashboardProvider =
           pendingFees += double.tryParse(amount?.toString() ?? '') ?? 0;
         }
       }
+    }
+
+    final payments = await client
+        .from('fee_payments')
+        .select(
+          'student_id, student_fee_id, amount, payment_date, '
+          'payment_method, receipt_number, status',
+        )
+        .eq('school_id', schoolId)
+        .inFilter('student_id', childIds)
+        .order('payment_date', ascending: false)
+        .limit(50);
+
+    for (final row in payments) {
+      final map = Map<String, dynamic>.from(row);
+      paymentsByStudent
+          .putIfAbsent(map['student_id']?.toString() ?? '', () => [])
+          .add(map);
     }
 
     final results = await client
@@ -260,8 +326,14 @@ final parentDashboardProvider =
     assignmentCount: assignmentCount,
     pendingFees: pendingFees,
     recentResults: recentResults,
+    attendanceByStudent: attendanceByStudent,
+    feesByStudent: feesByStudent,
+    paymentsByStudent: paymentsByStudent,
   );
 });
+
+String _ymd(DateTime date) =>
+    '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
 class ParentDashboardScreen extends ConsumerWidget {
   const ParentDashboardScreen({super.key});
@@ -386,7 +458,19 @@ class ParentDashboardScreen extends ConsumerWidget {
                   final work = childId == null
                       ? const <Map<String, dynamic>>[]
                       : data.workByStudent[childId] ?? const <Map<String, dynamic>>[];
-                  return _ChildCard(child: child, work: work);
+                  return _ChildCard(
+                    child: child,
+                    work: work,
+                    attendance: childId == null
+                        ? const <String, String>{}
+                        : data.attendanceByStudent[childId] ?? const <String, String>{},
+                    fees: childId == null
+                        ? const <Map<String, dynamic>>[]
+                        : data.feesByStudent[childId] ?? const <Map<String, dynamic>>[],
+                    payments: childId == null
+                        ? const <Map<String, dynamic>>[]
+                        : data.paymentsByStudent[childId] ?? const <Map<String, dynamic>>[],
+                  );
                 }),
               const SizedBox(height: 14),
               Wrap(
@@ -460,10 +544,20 @@ class ParentDashboardScreen extends ConsumerWidget {
 }
 
 class _ChildCard extends StatelessWidget {
-  const _ChildCard({required this.child, required this.work});
+  const _ChildCard({
+    required this.child,
+    required this.work,
+    required this.attendance,
+    required this.fees,
+    required this.payments,
+  });
 
   final Map<String, dynamic> child;
   final List<Map<String, dynamic>> work;
+  // 'yyyy-MM-dd' -> status for this child.
+  final Map<String, String> attendance;
+  final List<Map<String, dynamic>> fees;
+  final List<Map<String, dynamic>> payments;
 
   String _date(dynamic value) {
     final parsed = DateTime.tryParse(value?.toString() ?? '');
@@ -563,9 +657,289 @@ class _ChildCard extends StatelessWidget {
                   ),
                 );
               }),
+            const SizedBox(height: 14),
+            const Divider(height: 1),
+            const SizedBox(height: 12),
+            _AttendanceCalendar(attendance: attendance),
+            const SizedBox(height: 14),
+            const Divider(height: 1),
+            const SizedBox(height: 12),
+            _FeeChallans(fees: fees, payments: payments),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// This month's attendance calendar: one coloured dot per marked day.
+/// Colours: present green, absent red, late amber, leave blue.
+class _AttendanceCalendar extends StatelessWidget {
+  const _AttendanceCalendar({required this.attendance});
+
+  final Map<String, String> attendance;
+
+  Color _color(String status) {
+    switch (status) {
+      case 'present':
+        return Colors.green;
+      case 'absent':
+        return Colors.red;
+      case 'late':
+        return Colors.amber.shade700;
+      case 'leave':
+        return Colors.blue;
+      default:
+        return Colors.transparent;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final first = DateTime(now.year, now.month, 1);
+    final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+    final leading = first.weekday - 1; // Monday-first.
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
+    ];
+    var present = 0;
+    var marked = 0;
+    for (final entry in attendance.entries) {
+      final date = DateTime.tryParse(entry.key);
+      if (date == null || date.year != now.year || date.month != now.month) continue;
+      marked++;
+      if (entry.value == 'present') present++;
+    }
+    final percent = marked == 0 ? null : (present * 100 / marked).round();
+    final cs = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text('Attendance Calendar', style: TextStyle(fontWeight: FontWeight.w800)),
+            ),
+            Text(
+              percent == null ? 'No record yet' : '$percent% this month',
+              style: TextStyle(fontWeight: FontWeight.w800, color: cs.primary),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '${months[now.month - 1]} ${now.year} • $present present / $marked days marked',
+          style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+        ),
+        const SizedBox(height: 8),
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            Text('M', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+            Text('T', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+            Text('W', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+            Text('T', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+            Text('F', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+            Text('S', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+            Text('S', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+          ],
+        ),
+        const SizedBox(height: 4),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7,
+            mainAxisSpacing: 4,
+            crossAxisSpacing: 4,
+          ),
+          itemCount: leading + daysInMonth,
+          itemBuilder: (context, index) {
+            if (index < leading) return const SizedBox.shrink();
+            final day = index - leading + 1;
+            final status = attendance[_ymd(DateTime(now.year, now.month, day))] ?? '';
+            final color = _color(status);
+            return Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(8),
+                border: day == now.day
+                    ? Border.all(color: cs.primary, width: 1.5)
+                    : null,
+              ),
+              child: Text(
+                '$day',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: status.isEmpty ? FontWeight.w400 : FontWeight.w800,
+                  color: status.isEmpty ? null : color,
+                ),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 12,
+          children: [
+            const _LegendDot(color: Colors.green, label: 'Present'),
+            const _LegendDot(color: Colors.red, label: 'Absent'),
+            _LegendDot(color: Colors.amber.shade700, label: 'Late'),
+            const _LegendDot(color: Colors.blue, label: 'Leave'),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 4),
+          Text(label, style: const TextStyle(fontSize: 12)),
+        ],
+      );
+}
+
+/// Fee challans for this child: each challan's amount, paid, balance,
+/// due date and status, plus the paid history underneath.
+class _FeeChallans extends StatelessWidget {
+  const _FeeChallans({required this.fees, required this.payments});
+
+  final List<Map<String, dynamic>> fees;
+  final List<Map<String, dynamic>> payments;
+
+  double _num(dynamic value) =>
+      value is num ? value.toDouble() : double.tryParse(value?.toString() ?? '') ?? 0;
+
+  String _date(dynamic value) {
+    final parsed = DateTime.tryParse(value?.toString() ?? '');
+    if (parsed == null) return '-';
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    return '${parsed.day} ${months[parsed.month - 1]} ${parsed.year}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Fee Challans', style: TextStyle(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        if (fees.isEmpty)
+          Text('No fee challans yet.', style: TextStyle(color: cs.onSurfaceVariant))
+        else
+          ...fees.map((fee) {
+            final amount = _num(fee['amount']);
+            final paid = _num(fee['paid_amount']);
+            final balance = amount - paid;
+            final status = fee['status']?.toString().toLowerCase() ?? '';
+            final due = DateTime.tryParse(fee['due_date']?.toString() ?? '');
+            final overdue = due != null &&
+                DateTime(due.year, due.month, due.day).isBefore(today) &&
+                status != 'paid';
+            final title = fee['challan_number']?.toString().isNotEmpty == true
+                ? 'Challan ${fee['challan_number']}'
+                : (fee['fee_month']?.toString().isNotEmpty == true
+                    ? 'Fee — ${fee['fee_month']}'
+                    : 'Fee challan');
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: overdue
+                              ? Colors.red.withValues(alpha: 0.15)
+                              : AppColors.primary.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          overdue ? 'Overdue' : status.isEmpty ? 'Pending' : status,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: overdue ? Colors.red : null,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Amount PKR ${amount.toStringAsFixed(0)} • Paid PKR ${paid.toStringAsFixed(0)} • Balance PKR ${balance.toStringAsFixed(0)}',
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                  Text(
+                    'Due ${_date(fee['due_date'])}'
+                    '${fee['receipt_number'] == null ? '' : ' • Receipt ${fee['receipt_number']}'}',
+                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            );
+          }),
+        if (payments.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          const Text('Paid History', style: TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          ...payments.map(
+            (payment) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.check_circle_outline_rounded, size: 16, color: Colors.green),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'PKR ${_num(payment['amount']).toStringAsFixed(0)} • ${_date(payment['payment_date'])}'
+                      '${payment['payment_method'] == null ? '' : ' • ${payment['payment_method']}'}'
+                      '${payment['receipt_number'] == null ? '' : ' • ${payment['receipt_number']}'}',
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
